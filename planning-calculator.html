@@ -121,9 +121,9 @@
   <p class="small text-muted">What the buyer takes: weight range per fish, share of the kg sold and price paid per kg.</p>
   <div class="table-responsive">
     <table class="table table-sm align-middle cls-table text-nowrap">
-      <thead><tr><th>Size class (g per fish)</th><th>Share of kg sold (%)</th><th class="text-end">Kg to sell</th><th data-hide-roles="field_team">Price paid (IDR/kg)</th><th class="text-end" data-hide-roles="field_team">Revenue</th><th></th></tr></thead>
+      <thead><tr><th>Size class (g per fish)</th><th>Share of kg sold (%)</th><th class="text-center">Lock</th><th class="text-end">Kg to sell</th><th data-hide-roles="field_team">Price paid (IDR/kg)</th><th class="text-end" data-hide-roles="field_team">Revenue</th><th></th></tr></thead>
       <tbody id="cls1-body"></tbody>
-      <tfoot><tr class="fw-semibold"><td>Total</td><td><span id="mix-total" class="badge"></span></td><td class="text-end" id="mix-kg"></td><td data-hide-roles="field_team"></td><td class="text-end font-monospace" data-hide-roles="field_team" id="mix-rev"></td><td></td></tr></tfoot>
+      <tfoot><tr class="fw-semibold"><td>Total</td><td><span id="mix-total" class="badge"></span></td><td></td><td class="text-end" id="mix-kg"></td><td data-hide-roles="field_team"></td><td class="text-end font-monospace" data-hide-roles="field_team" id="mix-rev"></td><td></td></tr></tfoot>
     </table>
   </div>
   <div id="cls1-warn"></div>
@@ -407,7 +407,7 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
       mode: 'infra', nCages: [1], gCages: [4, 5], preset: 'normal', code: null, feed: null
     };
   }
-  var S = defaults();
+  var S = defaults(), balanceMsg = '';
   var incoming = P.decode();
   if (incoming && incoming.plan && incoming.plan.t) { S = incoming.plan; S.feed = incoming.feed || S.feed || null; }
 
@@ -543,7 +543,9 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
     $('cls1-body').innerHTML = r.rows.map(function (x, i) {
       var c = x.c, inp = function (f, cls, lab) { return '<input type="number" class="form-control form-control-sm ' + cls + '" value="' + c[f] + '" data-c="' + i + '" data-f="' + f + '" aria-label="' + lab + '">'; };
       return '<tr><td><div class="d-flex align-items-center gap-1">' + inp('min', 'w-num', 'Min weight') + '-' + inp('max', 'w-num', 'Max weight') + '</div></td>' +
-        '<td>' + inp('mix', 'w-num', 'Share of kg sold') + '</td><td class="text-end">' + num(x.paidT) + '</td>' +
+        '<td>' + inp('mix', 'w-num', 'Share of kg sold') + '</td>' +
+        '<td class="text-center"><button type="button" class="btn btn-sm ' + (c.lock ? 'btn-primary' : 'btn-outline-secondary') + '" data-lock="' + i + '" aria-pressed="' + !!c.lock + '" title="' + (c.lock ? 'Locked: Auto-Balance keeps this share' : 'Unlocked: Auto-Balance may change this share') + '" aria-label="' + (c.lock ? 'Unlock' : 'Lock') + ' share of ' + c.min + '-' + c.max + ' g"><i class="bx ' + (c.lock ? 'bx-lock-alt' : 'bx-lock-open-alt') + '"></i></button></td>' +
+        '<td class="text-end">' + num(x.paidT) + '</td>' +
         '<td data-hide-roles="field_team">' + inp('price', 'w-price', 'Price paid') + '</td><td class="text-end font-monospace" data-hide-roles="field_team">' + idr(x.paidT * x.price) + '</td>' +
         '<td><button type="button" class="btn btn-sm btn-outline-danger" data-del="' + i + '"' + (S.classes.length < 2 ? ' disabled' : '') + ' aria-label="Remove size class"><i class="bx bx-trash"></i></button></td></tr>';
     }).join('');
@@ -686,11 +688,12 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
     $('req-strip').classList.toggle('d-none', s === 1);
     $('req-strip').innerHTML = '<div class="row g-3 small">' + [
       ['Target', num(S.t.kg, 0) + ' kg sold'], ['Window', D.fmt(S.t.ws) + ' - ' + D.fmt(S.t.we)], ['Harvest', num(r.harvKg) + ' kg'],
-      ['Juveniles', int(r.order) + ' heads'], ['Feed (est.)', num(r.nFeedEst + r.gFeedEst, 0) + ' kg'], ['Grow-out', num(r.gReq, 1) + ' ' + r.U + ' needed']
-    ].map(function (k) { return '<div class="col-6 col-md-2"><span class="text-muted d-block">' + k[0] + '</span><span class="fw-bold">' + k[1] + '</span></div>'; }).join('') + '</div>';
+      ['Juveniles', int(r.order) + ' heads'], ['Nursery start', D.fmt(r.nStart)], ['Feed (est.)', num(r.nFeedEst + r.gFeedEst, 0) + ' kg'], ['Grow-out', num(r.gReq, 1) + ' ' + r.U + ' needed']
+    ].map(function (k) { return '<div class="col-6 col-md"><span class="text-muted d-block">' + k[0] + '</span><span class="fw-bold">' + k[1] + '</span></div>'; }).join('') + '</div>';
     renderStep1(r); renderStep2(r); renderStep3(r); renderStep4(r);
     var fs = renderStep5(r);
-    $('cls1-warn').innerHTML = warns.length ? '<div class="alert alert-danger small py-2 mb-0 mt-2">' + warns.join('<br>') + '</div>' : '';
+    $('cls1-warn').innerHTML = (warns.length ? '<div class="alert alert-danger small py-2 mb-0 mt-2">' + warns.join('<br>') + '</div>' : '') + (balanceMsg ? '<div class="alert alert-info small py-2 mb-0 mt-2"><i class="bx bx-info-circle me-1"></i>' + balanceMsg + '</div>' : '');
+    balanceMsg = '';
 
     /* footer buttons per step */
     var capOk = r.nSel + 0.0001 >= r.nReq && r.gSel + 0.0001 >= r.gReq;
@@ -733,6 +736,7 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
       };
     });
     document.querySelectorAll('#cls1-body [data-del]').forEach(function (b) { b.onclick = function () { S.classes.splice(+b.dataset.del, 1); render(); }; });
+    document.querySelectorAll('#cls1-body [data-lock]').forEach(function (b) { b.onclick = function () { var c = S.classes[+b.dataset.lock]; c.lock = !c.lock; render(); }; });
   }
 
   $('btn-add-class').addEventListener('click', function () {
@@ -740,12 +744,18 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
     S.classes.push({ min: l.max, max: l.max + 50, mix: 0, price: l.price + 10000, mbw: l.max + 25, doc: l.doc + 15, sr0: l.sr0 - 2, sr: l.sr0 - 2, fcr: Math.round((l.fcr + 0.05) * 100) / 100 });
     render();
   });
+  /* Auto-Balance: locked shares stay; unlocked shares are scaled in proportion to fill what is left of 100%.
+     All unlocked shares at 0 -> split the rest equally. Rounding residue goes to the largest unlocked share. */
   $('btn-balance').addEventListener('click', function () {
-    var tot = S.classes.reduce(function (s, c) { return s + c.mix; }, 0);
-    if (!tot) { S.classes.forEach(function (c) { c.mix = 1; }); tot = S.classes.length; }
-    S.classes.forEach(function (c) { c.mix = Math.round(c.mix / tot * 10000) / 100; });
-    var diff = Math.round((100 - S.classes.reduce(function (s, c) { return s + c.mix; }, 0)) * 100) / 100;
-    var big = S.classes.reduce(function (a, c) { return c.mix > a.mix ? c : a; }, S.classes[0]); big.mix = Math.round((big.mix + diff) * 100) / 100;
+    var locked = S.classes.filter(function (c) { return c.lock; }), free = S.classes.filter(function (c) { return !c.lock; });
+    var lockedSum = locked.reduce(function (s, c) { return s + c.mix; }, 0), room = Math.round((100 - lockedSum) * 100) / 100;
+    if (!free.length) { balanceMsg = 'All size classes are locked. Unlock at least one to balance.'; render(); return; }
+    if (room < 0) { balanceMsg = 'Locked shares total ' + num(lockedSum) + '%, over 100%. Lower a locked share first.'; render(); return; }
+    var freeSum = free.reduce(function (s, c) { return s + c.mix; }, 0);
+    free.forEach(function (c) { c.mix = Math.round((freeSum ? c.mix / freeSum : 1 / free.length) * room * 100) / 100; });
+    var diff = Math.round((room - free.reduce(function (s, c) { return s + c.mix; }, 0)) * 100) / 100;
+    var big = free.reduce(function (a, c) { return c.mix > a.mix ? c : a; }, free[0]); big.mix = Math.round((big.mix + diff) * 100) / 100;
+    balanceMsg = locked.length ? num(lockedSum) + '% locked in ' + locked.length + ' class(es); ' + num(room) + '% shared by the unlocked classes.' : '';
     render();
   });
   document.querySelectorAll('[data-preset]').forEach(function (b) {
