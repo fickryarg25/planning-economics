@@ -8,7 +8,7 @@
   function overlap(a1, a2, b1, b2) { return d(a1) <= d(b2) && d(b1) <= d(a2); }
 
   window.AqPlan = {
-    TODAY: '2026-11-25',
+    TODAY: '2026-12-02',
     // Existing cages are one pool for nursery and grow-out (no separate nursery units)
     CAGES: [
       { id: 1, name: 'Cage 1', m3: 27, m2: 9 }, { id: 2, name: 'Cage 2', m3: 27, m2: 9 }, { id: 3, name: 'Cage 3', m3: 27, m2: 9 },
@@ -24,14 +24,11 @@
     },
     // Approved baseline used in the reservation and alert screens
     BASELINE: {
-      code: 'PLAN-202611-0004', name: 'Batch 2 Pompano two-phase', start: '2026-12-01', end: '2027-07-31',
+      code: 'PLAN-202611-0004', name: '1 t Pompano for Bali aggregators', start: '2026-12-07', end: '2027-07-31',
       reservations: [
-        { cage: 'Cage 1', phase: 'Nursery', from: '2026-12-01', until: '2027-01-30' },
-        { cage: 'Cage 2', phase: 'Nursery', from: '2026-12-01', until: '2027-01-30', conflict: { ref: 'LOB-04 (stocking)', until: '2026-12-03', since: '2026-11-22' } },
-        { cage: 'Cage 4', phase: 'Grow-out', from: '2027-01-30', until: '2027-07-24' },
-        { cage: 'Cage 5', phase: 'Grow-out', from: '2027-01-30', until: '2027-07-24' },
-        { cage: 'Cage 6', phase: 'Grow-out', from: '2027-01-30', until: '2027-07-24' },
-        { cage: 'Cage 7', phase: 'Grow-out', from: '2027-01-30', until: '2027-07-24' }
+        { cage: 'Cage 1', phase: 'Nursery', from: '2026-12-07', until: '2027-02-05', conflict: { ref: 'LOB-04 (stocking)', until: '2026-12-09', since: '2026-11-28' } },
+        { cage: 'Cage 4', phase: 'Grow-out', from: '2027-02-05', until: '2027-07-30' },
+        { cage: 'Cage 5', phase: 'Grow-out', from: '2027-02-05', until: '2027-07-30' }
       ]
     },
     FEED_PRICE: { 'Megami GR-1': 25800, 'Megami GR-2': 25000, 'Megami GR-3': 24000, 'Megami GR-4': 23000, 'Megami GR-5': 22500, 'Megami GR-7': 22000, 'Megami GR-10': 21500, 'Megami GR-12': 21000 },

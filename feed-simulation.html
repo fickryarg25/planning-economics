@@ -309,7 +309,7 @@ AqMock.screens(['plans', 'plan'], 'plan');
   function goBack() {
     var res = results();
     var out = { plan: payload.plan, feed: res };
-    location.href = 'planning-calculator.html?d=' + P.encode(out) + '#' + (res.complete ? 'step-3' : 'step-2');
+    location.href = 'planning-calculator.html?d=' + P.encode(out) + '#' + (res.complete ? 'step-5' : 'step-4');
   }
 
   function render() {

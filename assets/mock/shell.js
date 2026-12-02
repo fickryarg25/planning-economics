@@ -52,8 +52,7 @@
     var file = location.pathname.replace(/\\/g, '/').split('/').pop();
     if (file !== 'planning-calculator.html') return '';
     var raw = location.hash.slice(1);
-    if (raw === 'step-2') return 'step-2';
-    if (raw === 'step-3') return 'step-3';
+    if (/^step-[1-5]$/.test(raw)) return raw;
     if (raw === 'baselines' || raw === 'baseline') return '';
     return 'step-1';
   }
@@ -80,9 +79,11 @@
       menuItem('harvest-economics.html', 'bx-basket', 'Harvest & Revenue', active === 'harvest') +
       header('Planning') +
       menuGroup('bx-calculator', 'Planning Calculator', onPlan,
-        subItem('planning-calculator.html#step-1', 'Step #1', stepKey === 'step-1', 'step-1') +
-        subItem('planning-calculator.html#step-2', 'Step #2', stepKey === 'step-2', 'step-2') +
-        subItem('planning-calculator.html#step-3', 'Step #3', stepKey === 'step-3', 'step-3'), MGMT) +
+        subItem('planning-calculator.html#step-1', '1 · Commercial Target', stepKey === 'step-1', 'step-1') +
+        subItem('planning-calculator.html#step-2', '2 · Assumptions', stepKey === 'step-2', 'step-2') +
+        subItem('planning-calculator.html#step-3', '3 · Cage Allocation', stepKey === 'step-3', 'step-3') +
+        subItem('planning-calculator.html#step-4', '4 · Feed Simulation', stepKey === 'step-4', 'step-4') +
+        subItem('planning-calculator.html#step-5', '5 · Profit & Baseline', stepKey === 'step-5', 'step-5'), MGMT) +
       header('Economics') +
       menuItem('#', 'bx-receipt', 'Purchases', false, MGMT) +
       menuItem('#', 'bx-wallet', 'Balances', false, MGMT) +

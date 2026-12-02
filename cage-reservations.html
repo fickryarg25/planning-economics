@@ -70,9 +70,9 @@
         <div class="row g-3">
           <div class="col-md-4"><label class="form-label fw-semibold" for="s-site">Site <span class="text-danger">*</span></label><select id="s-site" class="form-select"><option>Ekas (KPG-EKS)</option></select></div>
           <div class="col-md-4"><label class="form-label fw-semibold" for="s-unit">Operational unit <span class="text-danger">*</span></label><select id="s-unit" class="form-select"></select></div>
-          <div class="col-md-4"><label class="form-label fw-semibold" for="s-date">Stocking date <span class="text-danger">*</span></label><input id="s-date" type="date" class="form-control" value="2026-11-22"></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" for="s-date">Stocking date <span class="text-danger">*</span></label><input id="s-date" type="date" class="form-control" value="2026-11-28"></div>
           <div class="col-md-4"><label class="form-label fw-semibold" for="s-sp">Species</label><select id="s-sp" class="form-select"><option>Lobster pasir</option></select></div>
-          <div class="col-md-4"><label class="form-label fw-semibold" for="s-end">Expected end</label><input id="s-end" type="date" class="form-control" value="2026-12-03"></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" for="s-end">Expected end</label><input id="s-end" type="date" class="form-control" value="2026-12-09"></div>
           <div class="col-md-4"><label class="form-label fw-semibold" for="s-count">Stocking count</label><input id="s-count" type="number" class="form-control" value="600"></div>
         </div>
         <div id="s-warn" class="mt-3"></div>
@@ -134,7 +134,7 @@ AqMock.screens(['alert-center', 'stocking', 'transfer'], 'alert-center');
   });
 
   var alerts = [
-    { date: '26 Nov 2026, 06:00', type: 'Planning · Cage conflict', sev: 'danger', msg: '<strong>Cage 2</strong> is reserved in planning <a href="planning-calculator.html#baseline">"' + B.name + '" (' + B.code + ')</a> for Nursery from 01 Dec 2026 (in 5 days), but it is in use by LOB-04 until 03 Dec 2026. Free the cage or move the plan to another cage.', to: 'Ops Manager, Management', status: 'open' },
+    { date: '02 Dec 2026, 06:00', type: 'Planning · Cage conflict', sev: 'danger', msg: '<strong>Cage 1</strong> is reserved in planning <a href="planning-calculator.html#baseline">"' + B.name + '" (' + B.code + ')</a> for Nursery from 07 Dec 2026 (in 5 days), but it is in use by LOB-04 until 09 Dec 2026. Free the cage or move the plan to another cage.', to: 'Ops Manager, Management', status: 'open' },
     { date: '20 Nov 2026, 06:00', type: 'Planning · Cage check', sev: 'success', msg: 'All 2 cages reserved in planning "Kerapu cantang" (PLAN-202611-0005) are free for the start on 10 Jan 2027. Next check 05 Jan 2027.', to: 'Ops Manager', status: 'resolved' }
   ];
   function renderAlerts() {
@@ -172,7 +172,7 @@ AqMock.screens(['alert-center', 'stocking', 'transfer'], 'alert-center');
     if ($(out + '-ok')) $(out + '-ok').onchange = sync;
     sync();
   }
-  $('s-unit').innerHTML = opts('Cage 2'); $('t-unit').innerHTML = opts('Cage 5');
+  $('s-unit').innerHTML = opts('Cage 1'); $('t-unit').innerHTML = opts('Cage 5');
   var sCheck = function () { check('s-unit', 's-date', 's-end', 's-warn', 'Stocking'); };
   var tCheck = function () { check('t-unit', 't-date', 't-until', 't-warn', 'Transferring'); };
   ['s-unit', 's-date', 's-end'].forEach(function (id) { $(id).addEventListener('change', sCheck); });

@@ -16,14 +16,15 @@
 .gauge>span{display:block;height:100%}
 .gauge-wrap{position:relative}
 .gauge-marker{position:absolute;top:-4px;width:3px;height:18px;background:#233446;border-radius:2px}
-input[type=range]{width:100%}
 .cls-table input{min-width:64px;padding:.25rem .4rem;font-size:.8125rem}
-.cls-table .w-num{width:76px}
-.cls-table .w-price{width:100px}
+.cls-table .w-num{width:80px}
+.cls-table .w-price{width:110px}
 .cage-box{border:1px solid #d9dee3;border-radius:.5rem;padding:.5rem .75rem;min-width:150px;max-width:190px;cursor:pointer}
 .cage-box.sel{border-color:#03c3ec;background:#f0fbff}
 .cage-box.off{opacity:.55;cursor:default}
 .step-off{display:none !important}
+.stepper .btn{white-space:nowrap}
+.req-strip{border:1px solid #d9dee3;border-radius:.5rem;background:#fff}
 </style>
 </head>
 <body>
@@ -33,10 +34,10 @@ input[type=range]{width:100%}
 <div id="screen-baselines">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="mb-0">Planning Calculator</h4>
-    <a href="planning-calculator.html#step-1" class="btn btn-primary" data-roles="super_admin ops_manager management analyst"><i class="bx bx-plus me-1"></i> New simulation</a>
+    <a href="planning-calculator.html#step-1" class="btn btn-primary" data-roles="super_admin ops_manager management analyst"><i class="bx bx-plus me-1"></i> New plan from target</a>
   </div>
   <div class="alert alert-info border-0 shadow-sm mb-4" data-roles="field_team" role="alert">
-    <i class="bx bx-info-circle me-2"></i>Field Team only sees the technical part of baselines linked to a stocking (density, seed count, DOC, SR, FCR). Prices and margins are hidden.
+    <i class="bx bx-info-circle me-2"></i>Field Team only sees the technical part of baselines linked to a stocking (seed count, density, DOC, SR, FCR). Prices and margins are hidden.
   </div>
   <div class="card mb-4">
     <div class="card-body">
@@ -44,7 +45,7 @@ input[type=range]{width:100%}
       <form class="row g-3" onsubmit="return false">
         <div class="col-md"><select class="form-select" aria-label="Species"><option>Any species</option><option>Bawal bintang (Trachinotus blochii)</option><option>Kerapu cantang</option><option>Lobster pasir</option></select></div>
         <div class="col-md"><select class="form-select" aria-label="Status"><option>Any status</option><option>Draft</option><option>Active</option><option>Archived</option></select></div>
-        <div class="col-md"><input type="text" class="form-control" placeholder="Baseline code"></div>
+        <div class="col-md"><input type="text" class="form-control" placeholder="Baseline code or buyer"></div>
         <div class="col-md d-flex"><button type="submit" class="btn btn-outline-primary w-100 me-2">Filter</button><button type="button" class="btn btn-outline-danger">Clear</button></div>
       </form>
     </div>
@@ -52,11 +53,11 @@ input[type=range]{width:100%}
   <div class="card">
     <div class="table-responsive text-nowrap">
       <table class="table">
-        <thead><tr><th>Code</th><th>Name</th><th>Species</th><th>Implementation</th><th>Feed Simulation</th><th class="text-end" data-hide-roles="field_team">Margin</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Code</th><th>Name</th><th>Commercial target</th><th>Delivery window</th><th class="text-end">Juveniles</th><th class="text-end" data-hide-roles="field_team">Margin</th><th>Status</th><th></th></tr></thead>
         <tbody>
-          <tr><td>PLAN-202611-0004 <span class="text-muted">v1</span></td><td>Batch 2 Pompano two-phase</td><td>Bawal bintang</td><td>01 Dec 2026 - 31 Jul 2027</td><td>FS-202611-0002</td><td class="text-end font-monospace text-danger" data-hide-roles="field_team">-2.19%</td><td><span class="badge bg-label-success"><i class="bx bx-lock-alt"></i> Active</span> <span class="badge bg-label-danger"><i class="bx bx-error"></i> 1 cage conflict</span></td><td><a href="#baseline" class="btn btn-sm btn-outline-primary">View</a></td></tr>
-          <tr><td>PLAN-202611-0005 <span class="text-muted">v1</span></td><td>Kerapu cantang</td><td>Kerapu cantang</td><td>10 Jan 2027 - 30 Jun 2027</td><td>FS-202611-0003</td><td class="text-end font-monospace" data-hide-roles="field_team">21.10%</td><td><span class="badge bg-label-success"><i class="bx bx-lock-alt"></i> Active</span></td><td><a href="#baseline" class="btn btn-sm btn-outline-primary">View</a></td></tr>
-          <tr><td>PLAN-202611-0006 <span class="text-muted">v1</span></td><td>Batch 3 Pompano</td><td>Bawal bintang</td><td>01 Mar 2027 - 30 Sep 2027</td><td><span class="badge bg-label-warning">Not generated</span></td><td class="text-end font-monospace" data-hide-roles="field_team">-</td><td><span class="badge bg-label-secondary"><i class="bx bx-edit"></i> Draft</span></td><td><a href="#step-1" class="btn btn-sm btn-outline-primary">Edit</a></td></tr>
+          <tr><td>PLAN-202611-0004 <span class="text-muted">v1</span></td><td>1 t Pompano for Bali aggregators</td><td>1,000 kg sold</td><td>15 Jun - 31 Jul 2027</td><td class="text-end" id="bl-list-juv">-</td><td class="text-end font-monospace" data-hide-roles="field_team" id="bl-list-margin">-</td><td><span class="badge bg-label-success"><i class="bx bx-lock-alt"></i> Active</span> <span class="badge bg-label-danger"><i class="bx bx-error"></i> 1 cage conflict</span></td><td><a href="#baseline" class="btn btn-sm btn-outline-primary">View</a></td></tr>
+          <tr><td>PLAN-202611-0005 <span class="text-muted">v1</span></td><td>Kerapu cantang restaurant supply</td><td>600 kg sold</td><td>01 Jun - 30 Jun 2027</td><td class="text-end">2,410</td><td class="text-end font-monospace" data-hide-roles="field_team">21.10%</td><td><span class="badge bg-label-success"><i class="bx bx-lock-alt"></i> Active</span></td><td><a href="#baseline" class="btn btn-sm btn-outline-primary">View</a></td></tr>
+          <tr><td>PLAN-202612-0001 <span class="text-muted">v1</span></td><td>Batch 3 Pompano Surabaya</td><td>2,500 kg sold</td><td>01 Sep - 30 Sep 2027</td><td class="text-end">-</td><td class="text-end font-monospace" data-hide-roles="field_team">-</td><td><span class="badge bg-label-secondary"><i class="bx bx-edit"></i> Draft · Step 2</span></td><td><a href="#step-1" class="btn btn-sm btn-outline-primary">Edit</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -64,27 +65,30 @@ input[type=range]{width:100%}
   </div>
 </div>
 
-<!-- ===================== FORM: Calculator ===================== -->
+<!-- ===================== CALCULATOR (Steps 1-5) ===================== -->
 <div id="screen-calculator" class="d-none">
-  <div class="d-flex align-items-center justify-content-between mb-4">
+  <div class="d-flex align-items-start justify-content-between mb-3 gap-2 flex-wrap">
     <div>
       <h4 class="fw-bold mb-1">New Planning Simulation <span class="badge bg-label-secondary align-middle ms-1" id="draft-badge"></span></h4>
-      <div class="btn-group btn-group-sm my-2" role="group" aria-label="Planning steps">
-        <a class="btn btn-outline-primary" href="#step-1" data-step-link="1">Step #1</a>
-        <a class="btn btn-outline-primary" href="#step-2" data-step-link="2">Step #2</a>
-        <a class="btn btn-outline-primary" href="#step-3" data-step-link="3">Step #3</a>
-      </div>
-      <p class="text-primary small fw-semibold mb-1" id="step-kicker"></p>
-      <p class="text-muted small mb-0">Simulate density, harvest and gross profit before stocking. All figures recalculate instantly.</p>
+      <p class="text-muted small mb-0">Start from the commercial target and work backward to juveniles, feed and cages.</p>
     </div>
     <a href="#baselines" class="btn btn-outline-secondary btn-sm"><i class="bx bx-arrow-back me-1"></i> Back</a>
   </div>
 
-  <div id="feed-banner"></div>
-
-  <div class="alert alert-warning border-0 shadow-sm mb-4" data-roles="field_team" role="alert">
-    <i class="bx bx-error-circle me-2"></i>Field Team does not create simulations. This screen is shown for review; prices and margins are hidden.
+  <div class="btn-group stepper w-100 mb-2 flex-wrap" role="group" aria-label="Planning steps">
+    <a class="btn btn-outline-primary" href="#step-1" data-step-link="1"><i class="bx bx-target-lock me-1"></i>1 · Commercial Target</a>
+    <a class="btn btn-outline-primary" href="#step-2" data-step-link="2"><i class="bx bx-line-chart-down me-1"></i>2 · Assumptions</a>
+    <a class="btn btn-outline-primary" href="#step-3" data-step-link="3"><i class="bx bx-grid-alt me-1"></i>3 · Cage Allocation</a>
+    <a class="btn btn-outline-primary" href="#step-4" data-step-link="4"><i class="bx bx-dish me-1"></i>4 · Feed Simulation</a>
+    <a class="btn btn-outline-primary" href="#step-5" data-step-link="5"><i class="bx bx-dollar-circle me-1"></i>5 · Profit &amp; Baseline</a>
   </div>
+  <p class="text-primary small fw-semibold mb-3" id="step-kicker"></p>
+
+  <div class="alert alert-warning border-0 shadow-sm mb-3" data-roles="field_team" role="alert">
+    <i class="bx bx-error-circle me-2"></i>Field Team does not create plans. This screen is shown for review; prices and margins are hidden.
+  </div>
+
+  <div class="req-strip p-3 mb-4" id="req-strip"></div>
 
   <div class="row justify-content-center">
     <div class="col-xxl-12 col-lg-10">
@@ -92,172 +96,214 @@ input[type=range]{width:100%}
         <div class="card-body p-4">
           <form onsubmit="return false">
 
-            <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-info-circle me-2 fs-5"></i> Plan Setup</h6>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">Mode <span class="text-danger">*</span></label>
-                <div class="d-flex gap-3">
-                  <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="mode-infra" checked><label class="form-check-label" for="mode-infra">Existing infrastructure</label></div>
-                  <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="mode-sandbox"><label class="form-check-label" for="mode-sandbox">Custom sandbox</label></div>
-                </div>
-                <div class="form-text" id="mode-note"></div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-semibold" for="p-name">Plan name <span class="text-danger">*</span></label>
-                <input id="p-name" type="text" class="form-control" value="Batch 2 Pompano two-phase">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">Implementation target date <span class="text-danger">*</span></label>
-                <div class="row g-2">
-                  <div class="col-6"><label class="form-label small mb-1" for="p-start">Start</label><input id="p-start" type="date" class="form-control" value="2026-12-01"></div>
-                  <div class="col-6"><label class="form-label small mb-1" for="p-end">End</label><input id="p-end" type="date" class="form-control" value="2027-07-31"></div>
-                </div>
-                <div id="date-note" class="mt-2"></div>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold" for="p-site">Site <span class="text-danger" id="site-req">*</span><span class="text-muted fw-normal d-none" id="site-opt">(optional)</span></label>
-                <select id="p-site" class="form-select"><option value="">No site yet</option><option selected>Ekas (KPG-EKS)</option><option>Kupang</option></select>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold" for="p-species">Species <span class="text-danger">*</span></label>
-                <select id="p-species" class="form-select">
-                  <option value="pompano">Bawal bintang (Trachinotus blochii)</option>
-                  <option value="cantang">Kerapu cantang</option>
-                  <option value="lobster">Lobster pasir (Panulirus homarus)</option>
-                </select>
-                <div class="form-text">Plan type: two-phase (nursery to grow-out)</div>
-              </div>
-              <div class="col-md-8">
-                <label class="form-label fw-semibold">Scenario preset</label>
-                <div class="btn-group w-100" role="group" aria-label="Scenario preset">
-                  <button type="button" class="btn btn-outline-primary" data-preset="worst">Worst</button>
-                  <button type="button" class="btn btn-outline-primary" data-preset="normal">Normal</button>
-                  <button type="button" class="btn btn-outline-primary" data-preset="best">Best</button>
-                </div>
-                <div class="form-text" id="preset-note"></div>
-              </div>
-              <div class="col-md-4" data-hide-roles="field_team">
-                <label class="form-label fw-semibold" for="p-margin">Target margin (%)</label>
-                <input id="p-margin" type="number" class="form-control" value="15" step="0.5">
-                <div class="form-text">Species default: 15%</div>
-              </div>
-            </div>
+<!-- ---------- STEP 1 ---------- -->
+<div data-step="1">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-target-lock me-2 fs-5"></i> Commercial Target</h6>
+    <span class="badge bg-label-info">Owner: Management</span>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label fw-semibold" for="t-name">Plan name <span class="text-danger">*</span></label><input id="t-name" type="text" class="form-control" data-k="t.name"></div>
+    <div class="col-md-6"><label class="form-label fw-semibold" for="t-buyer">Buyer / market</label><input id="t-buyer" type="text" class="form-control" data-k="t.buyer"></div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="t-species">Species <span class="text-danger">*</span></label>
+      <select id="t-species" class="form-select" data-k="t.species"><option value="pompano">Bawal bintang (Trachinotus blochii)</option><option value="cantang">Kerapu cantang</option><option value="lobster">Lobster pasir (Panulirus homarus)</option></select></div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="t-kg">Total harvest to sell (kg) <span class="text-danger">*</span></label><input id="t-kg" type="number" class="form-control" data-k="t.kg" data-num><div class="form-text" id="t-kg-note"></div></div>
+    <div class="col-md-4"><label class="form-label fw-semibold">Delivery window <span class="text-danger">*</span></label>
+      <div class="row g-2"><div class="col-6"><input id="t-ws" type="date" class="form-control" data-k="t.ws" aria-label="Delivery window start"></div><div class="col-6"><input id="t-we" type="date" class="form-control" data-k="t.we" aria-label="Delivery window end"></div></div></div>
+    <div class="col-md-2"><label class="form-label fw-semibold" for="t-transit">Transit (days)</label><input id="t-transit" type="number" class="form-control" data-k="t.transit" data-num><div class="form-text">Farm to buyer</div></div>
+  </div>
 
-            <div id="cage-conflict" class="mt-3"></div>
+  <hr class="my-4 opacity-25">
+  <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+    <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-purchase-tag me-2 fs-5"></i> Target size classes</h6>
+    <button type="button" class="btn btn-outline-primary btn-sm" id="btn-add-class"><i class="bx bx-plus me-1"></i> Add size class</button>
+  </div>
+  <p class="small text-muted">What the buyer takes: weight range per fish, share of the kg sold and price paid per kg.</p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle cls-table text-nowrap">
+      <thead><tr><th>Size class (g per fish)</th><th>Share of kg sold (%)</th><th class="text-end">Kg to sell</th><th data-hide-roles="field_team">Price paid (IDR/kg)</th><th class="text-end" data-hide-roles="field_team">Revenue</th><th></th></tr></thead>
+      <tbody id="cls1-body"></tbody>
+      <tfoot><tr class="fw-semibold"><td>Total</td><td><span id="mix-total" class="badge"></span></td><td class="text-end" id="mix-kg"></td><td data-hide-roles="field_team"></td><td class="text-end font-monospace" data-hide-roles="field_team" id="mix-rev"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <div id="cls1-warn"></div>
+  <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="btn-balance"><i class="bx bx-refresh me-1"></i> Auto-Balance to 100%</button>
 
-            <hr class="my-4 opacity-25">
+  <hr class="my-4 opacity-25">
+  <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-trending-down me-2 fs-5"></i> Post-harvest losses</h6>
+  <div class="row g-3">
+    <div class="col-md-3"><label class="form-label fw-semibold" for="l-cull">Farm grading cull (%)</label><input id="l-cull" type="number" step="0.5" class="form-control" data-k="t.cull" data-num><div class="form-text">Undersize or defect at harvest</div></div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="l-shrink">Transport shrink (%)</label><input id="l-shrink" type="number" step="0.5" class="form-control" data-k="t.shrink" data-num><div class="form-text">Weight lost on the way</div></div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="l-qc">Buyer QC rejection (%)</label><input id="l-qc" type="number" step="0.5" class="form-control" data-k="t.qc" data-num><div class="form-text">Rejected on arrival</div></div>
+    <div class="col-md-3" data-hide-roles="field_team"><label class="form-label fw-semibold" for="t-margin">Target margin (%)</label><input id="t-margin" type="number" step="0.5" class="form-control" data-k="t.margin" data-num><div class="form-text">Species default: 15%</div></div>
+  </div>
+</div>
 
-            <h6 class="fw-bold text-primary mb-3 d-flex align-items-center flex-wrap"><i class="bx bx-cube me-2 fs-5"></i> Phase 1: Nursery <span class="small text-muted fw-normal ms-2" id="n-window"></span></h6>
-            <div class="row g-3">
-              <div class="col-12">
-                <div class="infra-only"><label class="form-label fw-semibold">Cages <span class="text-danger">*</span></label><div class="d-flex flex-wrap gap-2" id="n-cages"></div></div>
-                <div class="sandbox-only d-none"><label class="form-label fw-semibold">Nursery cage size <span class="text-danger">*</span></label>
-                  <div class="row g-2" style="max-width:640px">
-                    <div class="col-3"><label class="form-label small mb-1" for="n-l">Length (m)</label><input id="n-l" type="number" step="0.1" class="form-control" value="3"></div>
-                    <div class="col-3"><label class="form-label small mb-1" for="n-w">Width (m)</label><input id="n-w" type="number" step="0.1" class="form-control" value="3"></div>
-                    <div class="col-3 depth-field"><label class="form-label small mb-1" for="n-d">Depth (m)</label><input id="n-d" type="number" step="0.1" class="form-control" value="3"></div>
-                    <div class="col-3"><label class="form-label small mb-1" for="n-q">Quantity</label><input id="n-q" type="number" class="form-control" value="2"></div>
-                  </div></div>
-                <div class="form-text mt-2" id="n-vol"></div>
-              </div>
-              <div class="col-md-3"><label class="form-label fw-semibold" for="n-density">Density (heads/<span class="u-cap">m³</span>)</label><input id="n-density" type="number" class="form-control" value="180"></div>
-              <div class="col-md-3"><span class="form-label fw-semibold d-block">Seed needed</span><span class="fs-4 fw-bold" id="n-seed"></span></div>
-              <div class="col-md-3"><span class="form-label fw-semibold d-block">Heads out (transfer)</span><span class="fs-4 fw-bold" id="n-out"></span></div>
-              <div class="col-12"><div id="n-gauge"></div></div>
-              <div class="col-6 col-md-2"><label class="form-label fw-semibold" for="n-size">Seed size (g)</label><input id="n-size" type="number" class="form-control" value="5"></div>
-              <div class="col-6 col-md-2"><label class="form-label fw-semibold" for="n-tsize">Transfer (g)</label><input id="n-tsize" type="number" class="form-control" value="80"></div>
-              <div class="col-6 col-md-2"><label class="form-label fw-semibold" for="n-doc">DOC</label><input id="n-doc" type="number" class="form-control" value="60"></div>
-              <div class="col-6 col-md-2"><label class="form-label fw-semibold" for="n-sr">SR (%)</label><input id="n-sr" type="number" class="form-control" value="90"></div>
-              <div class="col-6 col-md-2"><label class="form-label fw-semibold" for="n-fcr">FCR (target)</label><input id="n-fcr" type="number" class="form-control" value="1.2" step="0.1"></div>
-              <div class="col-6 col-md-2" data-hide-roles="field_team"><label class="form-label fw-semibold" for="n-seedp">Seed price (IDR/head)</label><input id="n-seedp" type="number" class="form-control" value="1500"><div class="form-text">Purchase average COGS/Seed</div></div>
-            </div>
+<!-- ---------- STEP 2 ---------- -->
+<div data-step="2">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-line-chart-down me-2 fs-5"></i> Biological assumptions</h6>
+    <span class="badge bg-label-info">Owner: Ops Manager</span>
+  </div>
+  <div class="row g-3 mb-2">
+    <div class="col-md-8">
+      <label class="form-label fw-semibold">Scenario preset</label>
+      <div class="btn-group w-100" role="group" aria-label="Scenario preset">
+        <button type="button" class="btn btn-outline-primary" data-preset="worst">Worst</button>
+        <button type="button" class="btn btn-outline-primary" data-preset="normal">Normal</button>
+        <button type="button" class="btn btn-outline-primary" data-preset="best">Best</button>
+      </div>
+      <div class="form-text" id="preset-note"></div>
+    </div>
+  </div>
+  <p class="small text-muted mb-2">Grow-out per size class: growth (target MBW, DOC), survival (SR) and FCR. Every value is editable.</p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle cls-table text-nowrap">
+      <thead><tr><th>Size class</th><th>Target MBW (g)</th><th>DOC grow-out</th><th>SR (%)</th><th>FCR target</th><th class="text-end">Heads to harvest</th><th class="text-end">Heads to stock</th><th>Harvest</th><th>Arrives at buyer</th></tr></thead>
+      <tbody id="cls2-body"></tbody>
+      <tfoot><tr class="fw-semibold"><td>Total</td><td colspan="4"></td><td class="text-end" id="tot-hh"></td><td class="text-end" id="tot-sh"></td><td colspan="2"></td></tr></tfoot>
+    </table>
+  </div>
+  <div id="window-warn"></div>
 
-            <hr class="my-4 opacity-25">
+  <hr class="my-4 opacity-25">
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-cube me-2 fs-5"></i> Nursery</h6>
+      <div class="row g-3">
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-size">Seed size (g)</label><input id="n-size" type="number" class="form-control" data-k="n.size" data-num></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-tsize">Transfer size (g)</label><input id="n-tsize" type="number" class="form-control" data-k="n.tsize" data-num></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-doc">DOC nursery</label><input id="n-doc" type="number" class="form-control" data-k="n.doc" data-num></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-sr">SR nursery (%)</label><input id="n-sr" type="number" class="form-control" data-k="n.sr" data-num></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-fcr">FCR nursery</label><input id="n-fcr" type="number" step="0.1" class="form-control" data-k="n.fcr" data-num></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-doa">Seed loss on arrival (%)</label><input id="n-doa" type="number" step="0.5" class="form-control" data-k="n.doa" data-num></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-shape-square me-2 fs-5"></i> Density and carrying capacity</h6>
+      <div class="row g-3">
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="n-dens">Nursery density (heads/<span class="u-cap">m³</span>)</label><input id="n-dens" type="number" class="form-control" data-k="n.dens" data-num><div class="form-text" id="n-std"></div></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="g-dens">Grow-out density (heads/<span class="u-cap">m³</span>)</label><input id="g-dens" type="number" step="0.5" class="form-control" data-k="g.dens" data-num><div class="form-text" id="g-std"></div></div>
+        <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="g-maxbio">Max biomass (kg/<span class="u-cap">m³</span>)</label><input id="g-maxbio" type="number" step="0.5" class="form-control" data-k="g.maxbio" data-num><div class="form-text">Carrying capacity at harvest</div></div>
+      </div>
+      <p class="small text-muted mt-2 mb-0" id="std-src"></p>
+    </div>
+  </div>
 
-            <h6 class="fw-bold text-primary mb-3 d-flex align-items-center flex-wrap"><i class="bx bx-shape-square me-2 fs-5"></i> Phase 2: Grow-out <span class="small text-muted fw-normal ms-2" id="g-window"></span></h6>
-            <div class="row g-3">
-              <div class="col-12">
-                <div class="infra-only"><label class="form-label fw-semibold">Cages <span class="text-danger">*</span></label><div class="d-flex flex-wrap gap-2" id="g-cages"></div></div>
-                <div class="sandbox-only d-none"><label class="form-label fw-semibold">Grow-out cage size <span class="text-danger">*</span></label>
-                  <div class="row g-2" style="max-width:640px">
-                    <div class="col-3"><label class="form-label small mb-1" for="g-l">Length (m)</label><input id="g-l" type="number" step="0.1" class="form-control" value="4"></div>
-                    <div class="col-3"><label class="form-label small mb-1" for="g-w">Width (m)</label><input id="g-w" type="number" step="0.1" class="form-control" value="4"></div>
-                    <div class="col-3 depth-field"><label class="form-label small mb-1" for="g-d">Depth (m)</label><input id="g-d" type="number" step="0.1" class="form-control" value="3"></div>
-                    <div class="col-3"><label class="form-label small mb-1" for="g-q">Quantity</label><input id="g-q" type="number" class="form-control" value="4"></div>
-                  </div></div>
-                <div class="form-text mt-2" id="g-vol"></div>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold" for="g-dens">Density (heads/<span class="u-cap">m³</span>) <span class="text-danger">*</span></label>
-                <input id="g-dens" type="number" step="0.1" min="0" class="form-control" value="45.6">
-                <input id="g-dens-range" type="range" min="0" max="80" step="0.1" value="45.6" class="mt-2" aria-label="Grow-out density slider">
-                <div class="form-check mt-1"><input class="form-check-input" type="checkbox" id="g-match" checked><label class="form-check-label small" for="g-match">Match nursery output</label></div>
-              </div>
-              <div class="col-md-3"><span class="form-label fw-semibold d-block">Heads stocked</span><span class="fs-4 fw-bold" id="g-in"></span><span class="small text-muted d-block" id="g-in-note"></span></div>
-              <div class="col-md-3"><span class="form-label fw-semibold d-block">Start MBW</span><span class="fs-4 fw-bold" id="g-w0"></span><span class="small text-muted d-block">From nursery transfer size</span></div>
-              <div class="col-md-3" data-hide-roles="field_team"><label class="form-label fw-semibold" for="g-other">Other direct cost (IDR/kg)</label><input id="g-other" type="number" class="form-control" value="1500"><div class="form-text">Closed-out average</div></div>
-              <div class="col-12"><div id="g-gauge"></div><div id="g-capacity"></div></div>
-            </div>
+  <hr class="my-4 opacity-25">
+  <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-git-compare me-2 fs-5"></i> Backward calculation</h6>
+  <div class="table-responsive">
+    <table class="table table-sm text-nowrap">
+      <thead><tr><th>Step (backward from the target)</th><th class="text-end">Quantity</th><th class="text-end">Loss</th><th>Assumption</th></tr></thead>
+      <tbody id="chain-body"></tbody>
+    </table>
+  </div>
+  <h6 class="fw-semibold mt-4 mb-3">Requirement</h6>
+  <div class="row g-3" id="req-kpis"></div>
+</div>
 
-            <hr class="my-4 opacity-25">
+<!-- ---------- STEP 3 ---------- -->
+<div data-step="3">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-grid-alt me-2 fs-5"></i> Cage allocation and capacity check</h6>
+    <span class="badge bg-label-info">Owner: Ops Manager</span>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Mode <span class="text-danger">*</span></label>
+      <div class="d-flex gap-3">
+        <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="mode-infra" value="infra"><label class="form-check-label" for="mode-infra">Existing infrastructure</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="mode-sandbox" value="sandbox"><label class="form-check-label" for="mode-sandbox">Custom sandbox</label></div>
+      </div>
+      <div class="form-text" id="mode-note"></div>
+    </div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="t-site">Site <span class="text-danger" id="site-req">*</span><span class="text-muted fw-normal d-none" id="site-opt">(optional)</span></label>
+      <select id="t-site" class="form-select" data-k="t.site"><option value="">No site yet</option><option>Ekas (KPG-EKS)</option><option>Kupang</option></select></div>
+    <div class="col-md-3 d-flex align-items-end"><button type="button" class="btn btn-outline-primary w-100 infra-only" id="btn-auto"><i class="bx bx-magic-wand me-1"></i> Auto-allocate free cages</button></div>
+  </div>
 
-            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-              <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-slider-alt me-2 fs-5"></i> Harvest Allocation (size classes)</h6>
-              <button type="button" class="btn btn-outline-primary btn-sm" id="btn-add-class"><i class="bx bx-plus me-1"></i> Add size class</button>
-            </div>
-            <p class="small text-muted">Each size class has its own target MBW, DOC, SR and FCR. Heads per class = heads stocked × allocation; harvested heads = allocated heads × SR.</p>
-            <div class="table-responsive">
-              <table class="table table-sm align-middle cls-table text-nowrap">
-                <thead><tr><th>Size class (g)</th><th>Target MBW (g)</th><th>Allocation %</th><th>DOC</th><th>SR %</th><th>FCR target</th><th class="sim-col">FCR simulated</th><th class="text-end">Heads harvested</th><th class="text-end">Biomass (kg)</th><th>Harvest date</th><th data-hide-roles="field_team">Local (IDR/kg)</th><th data-hide-roles="field_team">Export %</th><th data-hide-roles="field_team">Export (IDR/kg)</th><th></th></tr></thead>
-                <tbody id="alloc-body"></tbody>
-                <tfoot><tr class="fw-semibold"><td>Total</td><td></td><td><span id="alloc-total" class="badge"></span></td><td colspan="3"></td><td class="sim-col"></td><td class="text-end" id="alloc-heads"></td><td class="text-end" id="alloc-kg"></td><td colspan="5"></td></tr></tfoot>
-              </table>
-            </div>
-            <div id="class-warn"></div>
-            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="btn-balance"><i class="bx bx-refresh me-1"></i> Auto-Balance to 100%</button>
+  <h6 class="fw-semibold d-flex align-items-center flex-wrap">Nursery <span class="small text-muted fw-normal ms-2" id="n-window"></span></h6>
+  <div class="infra-only d-flex flex-wrap gap-2 mb-2" id="n-cages"></div>
+  <div class="sandbox-only row g-2 mb-2" style="max-width:640px">
+    <div class="col-3"><label class="form-label small mb-1" for="sb-nl">Length (m)</label><input id="sb-nl" type="number" step="0.1" class="form-control" data-k="sb.n.l" data-num></div>
+    <div class="col-3"><label class="form-label small mb-1" for="sb-nw">Width (m)</label><input id="sb-nw" type="number" step="0.1" class="form-control" data-k="sb.n.w" data-num></div>
+    <div class="col-3 depth-field"><label class="form-label small mb-1" for="sb-nd">Depth (m)</label><input id="sb-nd" type="number" step="0.1" class="form-control" data-k="sb.n.d" data-num></div>
+    <div class="col-3"><label class="form-label small mb-1" for="sb-nq">Quantity</label><input id="sb-nq" type="number" class="form-control" data-k="sb.n.q" data-num></div>
+  </div>
+  <div id="n-gauge" class="mb-4"></div>
 
-            <div class="p-3 mt-4 rounded-3 bg-light border d-flex flex-wrap align-items-center justify-content-between gap-3" data-roles="super_admin ops_manager management analyst">
-              <div>
-                <div class="fw-semibold"><i class="bx bx-dish me-1 text-primary"></i> Feed requirement</div>
-                <div class="small text-muted" id="feed-status-text"></div>
-              </div>
-              <button type="button" class="btn btn-primary" id="btn-generate"></button>
-            </div>
+  <h6 class="fw-semibold d-flex align-items-center flex-wrap">Grow-out <span class="small text-muted fw-normal ms-2" id="g-window"></span></h6>
+  <div class="infra-only d-flex flex-wrap gap-2 mb-2" id="g-cages"></div>
+  <div class="sandbox-only row g-2 mb-2" style="max-width:640px">
+    <div class="col-3"><label class="form-label small mb-1" for="sb-gl">Length (m)</label><input id="sb-gl" type="number" step="0.1" class="form-control" data-k="sb.g.l" data-num></div>
+    <div class="col-3"><label class="form-label small mb-1" for="sb-gw">Width (m)</label><input id="sb-gw" type="number" step="0.1" class="form-control" data-k="sb.g.w" data-num></div>
+    <div class="col-3 depth-field"><label class="form-label small mb-1" for="sb-gd">Depth (m)</label><input id="sb-gd" type="number" step="0.1" class="form-control" data-k="sb.g.d" data-num></div>
+    <div class="col-3"><label class="form-label small mb-1" for="sb-gq">Quantity</label><input id="sb-gq" type="number" class="form-control" data-k="sb.g.q" data-num></div>
+  </div>
+  <div id="g-gauge" class="mb-3"></div>
 
-            <div id="profit-section" data-hide-roles="field_team">
-              <hr class="my-4 opacity-25">
-              <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-dollar-circle me-2 fs-5"></i> Profit Preview</h6>
-              <div id="profit-incomplete"></div>
-              <div id="profit-body">
-              <div id="profit-warn"></div>
-              <div class="row g-3 mb-3" id="kpis"></div>
-              <div class="table-responsive">
-                <table class="table table-sm">
-                  <thead><tr><th>Cost component</th><th class="text-end">Amount</th><th>Source</th></tr></thead>
-                  <tbody id="cost-body"></tbody>
-                </table>
-              </div>
-              <h6 class="fw-semibold mt-4 mb-2">Price guidance per size class</h6>
-              <div class="table-responsive">
-                <table class="table table-sm text-nowrap">
-                  <thead><tr><th>Size class</th><th class="text-end">Market (local)</th><th class="text-end">Break-even</th><th class="text-end">Suggested (target margin)</th><th class="text-end">Margin / kg</th><th>Status</th></tr></thead>
-                  <tbody id="price-body"></tbody>
-                </table>
-              </div>
-              </div>
-            </div>
+  <div class="table-responsive">
+    <table class="table table-sm text-nowrap">
+      <thead><tr><th>Phase</th><th class="text-end">Required</th><th class="text-end">Selected</th><th class="text-end">Used</th><th class="text-end">Density</th><th class="text-end">Biomass at harvest</th><th>Check</th></tr></thead>
+      <tbody id="cap-body"></tbody>
+    </table>
+  </div>
+  <div id="cap-warn"></div>
+  <div id="cage-conflict"></div>
+</div>
 
-            <div id="tech-block" data-roles="field_team">
-              <hr class="my-4 opacity-25">
-              <h6 class="fw-bold text-primary mb-3 d-flex align-items-center"><i class="bx bx-target-lock me-2 fs-5"></i> Technical Targets</h6>
-              <div class="row g-3" id="tech-kpis"></div>
-            </div>
+<!-- ---------- STEP 4 ---------- -->
+<div data-step="4">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-dish me-2 fs-5"></i> Feed Simulation</h6>
+    <span class="badge bg-label-info">Owner: Ops Manager</span>
+  </div>
+  <div id="fs-status"></div>
+  <p class="small text-muted">These cohorts are sent to the Feed Simulation. Stocking, area, MBW, days and SR arrive read-only; feed per day and the price per feed size are set there.</p>
+  <div class="table-responsive">
+    <table class="table table-sm text-nowrap">
+      <thead><tr><th>Cohort</th><th class="text-end">Stocking (heads)</th><th class="text-end">Area</th><th class="text-end">MBW (g)</th><th class="text-end">Days</th><th class="text-end">SR at end</th><th class="text-end">Feed estimate (kg)</th></tr></thead>
+      <tbody id="coh-body"></tbody>
+    </table>
+  </div>
+</div>
 
-            <div id="calc-actions" class="d-flex align-items-center justify-content-end flex-wrap gap-2 pt-3 mt-4 border-top" data-roles="super_admin ops_manager management analyst">
+<!-- ---------- STEP 5 ---------- -->
+<div data-step="5">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h6 class="fw-bold text-primary mb-0 d-flex align-items-center"><i class="bx bx-dollar-circle me-2 fs-5"></i> Profit and baseline</h6>
+    <span class="badge bg-label-info">Owner: Management</span>
+  </div>
+  <div data-hide-roles="field_team">
+    <div id="profit-warn"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-3"><label class="form-label fw-semibold" for="c-seedp">Seed price (IDR/head)</label><input id="c-seedp" type="number" class="form-control" data-k="c.seedp" data-num><div class="form-text">Purchase average COGS/Seed</div></div>
+      <div class="col-md-3"><label class="form-label fw-semibold" for="c-other">Other direct cost (IDR/kg harvested)</label><input id="c-other" type="number" class="form-control" data-k="c.other" data-num><div class="form-text">Closed-out average</div></div>
+      <div class="col-md-3"><label class="form-label fw-semibold" for="c-logi">Logistics to buyer (IDR/kg shipped)</label><input id="c-logi" type="number" class="form-control" data-k="c.logi" data-num><div class="form-text">Ice, packing, freight</div></div>
+    </div>
+    <div class="row g-3 mb-3" id="kpis"></div>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Cost component</th><th class="text-end">Amount</th><th>Source</th></tr></thead>
+        <tbody id="cost-body"></tbody>
+      </table>
+    </div>
+    <h6 class="fw-semibold mt-4 mb-2">Per size class</h6>
+    <div class="table-responsive">
+      <table class="table table-sm text-nowrap">
+        <thead><tr><th>Size class</th><th class="text-end">Kg sold</th><th class="text-end">FCR target / simulated</th><th class="text-end">Price paid</th><th class="text-end">Break-even</th><th class="text-end">Suggested (target margin)</th><th>Status</th></tr></thead>
+        <tbody id="price-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <div data-roles="field_team"><div class="row g-3" id="tech-kpis"></div></div>
+</div>
+
+            <div class="d-flex align-items-center justify-content-end flex-wrap gap-2 pt-3 mt-4 border-top" data-roles="super_admin ops_manager management analyst">
               <span class="small text-muted me-auto" id="save-hint"></span>
-              <a href="#baselines" class="btn btn-outline-secondary px-4">Cancel</a>
+              <a href="#" class="btn btn-outline-secondary px-4" id="btn-prev"><i class="bx bx-chevron-left me-1"></i> Back</a>
               <button type="button" class="btn btn-outline-primary px-4" id="btn-draft"><i class="bx bx-save me-1"></i> Save Draft</button>
-              <a href="#baseline" class="btn btn-primary px-4" id="btn-save"><i class="bx bx-lock-alt me-1"></i> Save as baseline</a>
+              <a href="#" class="btn btn-primary px-4" id="btn-next"></a>
             </div>
           </form>
         </div>
@@ -276,7 +322,7 @@ input[type=range]{width:100%}
           <h3 class="fw-bold mb-0 text-dark">PLAN-202611-0004 <span class="text-muted fs-5">v1</span></h3>
           <span class="badge bg-label-success rounded-pill px-3 py-2"><i class="bx bx-lock-alt"></i> Active (locked)</span>
         </div>
-        <p class="text-muted mb-0 mt-1">Batch 2 Pompano two-phase · Bawal bintang · Ekas · Normal scenario · Implementation 01 Dec 2026 - 31 Jul 2027</p>
+        <p class="text-muted mb-0 mt-1">1 t Pompano for Bali aggregators · Bawal bintang · Ekas · Normal scenario</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-1" href="#baselines"><i class="bx bx-arrow-back"></i> Back</a>
@@ -286,46 +332,32 @@ input[type=range]{width:100%}
     </div>
   </div>
 
-  <div class="alert alert-danger border-0 shadow-sm mb-4"><i class="bx bx-error me-2"></i><strong>Cage conflict:</strong> Cage 2 is reserved for Nursery from 01 Dec 2026, but LOB-04 was stocked there on 22 Nov 2026 (until 03 Dec 2026). Alert sent to <a href="cage-reservations.html#alert-center">Alert Center</a> on 26 Nov 2026 (5 days before start).</div>
+  <div class="alert alert-danger border-0 shadow-sm mb-4"><i class="bx bx-error me-2"></i><strong>Cage conflict:</strong> Cage 1 is reserved for Nursery from 07 Dec 2026, but LOB-04 was stocked there on 28 Nov 2026 (until 09 Dec 2026). Alert sent to <a href="cage-reservations.html#alert-center">Alert Center</a> on 02 Dec 2026 (5 days before start).</div>
 
   <div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-transparent border-bottom py-3"><h5 class="card-title fw-bold mb-0 text-primary"><i class="bx bx-info-circle me-2"></i>Plan Summary</h5></div>
-    <div class="card-body pt-3">
-      <div class="row g-3">
-        <div class="col-sm-6 col-md-3"><span class="text-muted fs-7 d-block">Seed stocked (nursery)</span><span class="fs-4 fw-bold">9,720 heads</span><span class="small text-muted d-block">180 heads/m³ · Cage 1, Cage 2</span></div>
-        <div class="col-sm-6 col-md-3"><span class="text-muted fs-7 d-block">Grow-out density</span><span class="fs-4 fw-bold">45.56 heads/m³</span><span class="small d-block"><span class="badge bg-label-success">Within 40-50</span> Cage 4-7</span></div>
-        <div class="col-sm-6 col-md-3"><span class="text-muted fs-7 d-block">Harvest</span><span class="fs-4 fw-bold">3653.15 kg</span><span class="small text-muted d-block">7,470 heads · DOC 60 + 130 to 175</span></div>
-        <div class="col-sm-6 col-md-3" data-hide-roles="field_team"><span class="text-muted fs-7 d-block">Projected gross profit</span><span class="fs-5 fw-bold text-danger font-monospace">IDR -5.877.699,69</span><span class="small d-block"><span class="badge bg-label-danger">-2.19% below target 15%</span></span></div>
-      </div>
-    </div>
+    <div class="card-header bg-transparent border-bottom py-3"><h5 class="card-title fw-bold mb-0 text-primary"><i class="bx bx-target-lock me-2"></i>Commercial Target</h5></div>
+    <div class="card-body pt-3"><div class="row g-3" id="bl-target"></div></div>
   </div>
-
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-bottom py-3"><h5 class="card-title fw-bold mb-0 text-primary"><i class="bx bx-git-compare me-2"></i>Requirement (backward)</h5></div>
+    <div class="card-body pt-3"><div class="row g-3" id="bl-req"></div></div>
+  </div>
   <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-transparent border-bottom py-3"><h5 class="card-title fw-bold mb-0 text-primary"><i class="bx bx-slider-alt me-2"></i>Size Classes</h5></div>
     <div class="table-responsive text-nowrap">
       <table class="table">
-        <thead><tr><th>Size class</th><th class="text-end">Target MBW</th><th class="text-end">Allocation</th><th class="text-end">DOC</th><th class="text-end">SR</th><th class="text-end">FCR target / simulated</th><th>Harvest date</th></tr></thead>
-        <tbody>
-          <tr><td>400-450 g</td><td class="text-end">425 g</td><td class="text-end">20%</td><td class="text-end">130</td><td class="text-end">88%</td><td class="text-end">1.70 / <span class="text-warning fw-semibold">3.26</span></td><td>09 Jun 2027</td></tr>
-          <tr><td>450-500 g</td><td class="text-end">475 g</td><td class="text-end">40%</td><td class="text-end">145</td><td class="text-end">86%</td><td class="text-end">1.80 / <span class="text-warning fw-semibold">3.49</span></td><td>24 Jun 2027</td></tr>
-          <tr><td>500-550 g</td><td class="text-end">525 g</td><td class="text-end">30%</td><td class="text-end">160</td><td class="text-end">84%</td><td class="text-end">1.85 / <span class="text-warning fw-semibold">3.74</span></td><td>09 Jul 2027</td></tr>
-          <tr><td>550-600 g</td><td class="text-end">575 g</td><td class="text-end">10%</td><td class="text-end">175</td><td class="text-end">82%</td><td class="text-end">1.90 / <span class="text-warning fw-semibold">4.00</span></td><td>24 Jul 2027</td></tr>
-        </tbody>
+        <thead><tr><th>Size class</th><th class="text-end">Kg sold</th><th class="text-end">Target MBW</th><th class="text-end">DOC</th><th class="text-end">SR</th><th class="text-end">Heads stocked</th><th class="text-end">FCR target / simulated</th><th>Arrives at buyer</th></tr></thead>
+        <tbody id="bl-cls"></tbody>
       </table>
     </div>
   </div>
-
   <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-transparent border-bottom py-3"><h5 class="card-title fw-bold mb-0 text-primary"><i class="bx bx-grid-alt me-2"></i>Cage Reservations</h5></div>
     <div class="table-responsive text-nowrap">
-      <table class="table">
-        <thead><tr><th>Cage</th><th>Phase</th><th>Reserved</th><th>Status</th></tr></thead>
-        <tbody id="bl-res"></tbody>
-      </table>
+      <table class="table"><thead><tr><th>Cage</th><th>Phase</th><th>Reserved</th><th>Status</th></tr></thead><tbody id="bl-res"></tbody></table>
     </div>
     <div class="card-body small text-muted pt-2">Rule: 5 days before a reservation starts, the system checks the cage. If it has an active stocking or another reservation, an alert goes to Alert Center. Stocking Setup and Grading Transfer also warn when a reserved cage is picked.</div>
   </div>
-
   <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-transparent border-bottom py-3"><h5 class="card-title fw-bold mb-0 text-primary"><i class="bx bx-history me-2"></i>Version History</h5></div>
     <div class="card-body pt-3"><div class="timeline ps-2" id="bl-history"></div></div>
@@ -349,386 +381,419 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
     lobster: { basis: 'm2', nursery: [20, 30], growout: [6, 10], src: 'UNAIR news article 2024 (not a standard)', status: 'Unverified' }
   };
   var PRESETS = { worst: { sr: -20, adj: -10 }, normal: { sr: 0, adj: 0 }, best: { sr: 7, adj: 10 } };
-  var S = {
-    preset: 'normal', nCages: [1, 2], gCages: [4, 5, 6, 7], feed: null, code: null,
-    classes: [
-      { min: 400, max: 450, mbw: 425, pct: 20, doc: 130, sr0: 88, sr: 88, fcr: 1.7, local: 60000, exp: 0, expPrice: 95000 },
-      { min: 450, max: 500, mbw: 475, pct: 40, doc: 145, sr0: 86, sr: 86, fcr: 1.8, local: 70000, exp: 0, expPrice: 105000 },
-      { min: 500, max: 550, mbw: 525, pct: 30, doc: 160, sr0: 84, sr: 84, fcr: 1.85, local: 80000, exp: 0, expPrice: 115000 },
-      { min: 550, max: 600, mbw: 575, pct: 10, doc: 175, sr0: 82, sr: 82, fcr: 1.9, local: 90000, exp: 0, expPrice: 125000 }
-    ]
-  };
-  var FIELDS = ['p-name', 'p-start', 'p-end', 'p-site', 'p-species', 'p-margin', 'n-l', 'n-w', 'n-d', 'n-q', 'g-l', 'g-w', 'g-d', 'g-q', 'n-density', 'n-size', 'n-tsize', 'n-doc', 'n-sr', 'n-fcr', 'n-seedp', 'g-dens', 'g-other'];
-  var U = 'm³', M2 = false, SANDBOX = false, R = {}, viewFeed = null;
   var NURS_B = [[3, 12, 'Megami GR-1', 8], [12, 25, 'Megami GR-2', 6], [25, 50, 'Megami GR-3', 5], [50, 9999, 'Megami GR-4', 5]];
   var GROW_B = [[25, 30, 'Megami GR-2', 5], [30, 50, 'Megami GR-3', 5], [50, 70, 'Megami GR-4', 5], [70, 110, 'Megami GR-5', 4.5], [110, 210, 'Megami GR-7', 3.5], [210, 360, 'Megami GR-10', 3], [360, 9999, 'Megami GR-12', 3]];
+  var STEP_TEXT = {
+    1: 'Step 1 · Management sets what to sell: tonnage, delivery window, size classes and the losses after harvest.',
+    2: 'Step 2 · Ops Manager edits survival, growth, density, carrying capacity and FCR. The calculator works backward to juveniles and feed.',
+    3: 'Step 3 · Allocate cages for the required volume and check capacity and availability. Then generate the Feed Simulation.',
+    4: 'Step 4 · Feed Simulation is started. Profit stays blocked until every cohort has a feed on every day.',
+    5: 'Step 5 · Feed cost comes from the Feed Simulation. Check the margin and save the plan as a baseline.'
+  };
 
-  function currentStep() {
-    var h = (location.hash || '').slice(1);
-    if (h === 'step-2') return 2;
-    if (h === 'step-3') return 3;
-    if (h === 'baselines' || h === 'baseline') return 0;
-    return 1;
+  function defaults() {
+    return {
+      t: { name: '1 t Pompano for Bali aggregators', buyer: 'Bali aggregators', species: 'pompano', site: 'Ekas (KPG-EKS)', kg: 1000, ws: '2027-06-15', we: '2027-07-31', transit: 1, cull: 7, shrink: 2, qc: 3, margin: 15 },
+      classes: [
+        { min: 400, max: 450, mix: 20, price: 60000, mbw: 425, doc: 130, sr0: 88, sr: 88, fcr: 1.7 },
+        { min: 450, max: 500, mix: 40, price: 70000, mbw: 475, doc: 145, sr0: 86, sr: 86, fcr: 1.8 },
+        { min: 500, max: 550, mix: 30, price: 80000, mbw: 525, doc: 160, sr0: 84, sr: 84, fcr: 1.85 },
+        { min: 550, max: 600, mix: 10, price: 90000, mbw: 575, doc: 175, sr0: 82, sr: 82, fcr: 1.9 }
+      ],
+      n: { size: 5, tsize: 80, doc: 60, sr: 90, fcr: 1.2, doa: 5, dens: 180 },
+      g: { dens: 45, maxbio: 20 },
+      c: { seedp: 1500, other: 1500, logi: 0 },
+      sb: { n: { l: 3, w: 3, d: 3, q: 1 }, g: { l: 4, w: 4, d: 3, q: 2 } },
+      mode: 'infra', nCages: [1], gCages: [4, 5], preset: 'normal', code: null, feed: null
+    };
   }
+  var S = defaults();
+  var incoming = P.decode();
+  if (incoming && incoming.plan && incoming.plan.t) { S = incoming.plan; S.feed = incoming.feed || S.feed || null; }
+
+  function cageById(id) { return P.CAGES.filter(function (c) { return c.id === id; })[0]; }
+
+  /* ---------- the model: pure, from state to numbers ---------- */
+  function compute(st) {
+    var t = st.t, n = st.n, g = st.g, sp = SPECIES[t.species], M2 = sp.basis === 'm2', U = M2 ? 'm²' : 'm³';
+    var r = { sp: sp, M2: M2, U: U };
+    r.retain = (1 - t.cull / 100) * (1 - t.shrink / 100) * (1 - t.qc / 100);
+    r.arrive = t.kg / (1 - t.qc / 100); r.ship = r.arrive / (1 - t.shrink / 100); r.harvNeed = r.ship / (1 - t.cull / 100);
+    r.mixTot = st.classes.reduce(function (s, c) { return s + c.mix; }, 0);
+    var maxDoc = Math.max.apply(null, st.classes.map(function (c) { return c.doc; }).concat([0]));
+    r.lastHarvest = D.add(t.we, -t.transit); r.transfer = D.add(r.lastHarvest, -maxDoc); r.nStart = D.add(r.transfer, -n.doc);
+    var adj = (PRESETS[st.preset] || { adj: 0 }).adj;
+    r.rows = st.classes.map(function (c) {
+      var paidT = t.kg * c.mix / 100, harvT = paidT / r.retain;
+      var hh = c.mbw > 0 ? Math.ceil(harvT * 1000 / c.mbw) : 0;
+      var sh = c.sr > 0 ? Math.ceil(hh / (c.sr / 100)) : 0;
+      var kg = hh * c.mbw / 1000, paid = kg * r.retain, price = c.price * (1 + adj / 100);
+      var harvest = D.add(r.transfer, c.doc), arrival = D.add(harvest, t.transit);
+      return { c: c, paidT: paidT, hh: hh, sh: sh, kg: kg, paid: paid, price: price, rev: paid * price, harvest: harvest, arrival: arrival,
+        inWin: arrival >= t.ws && arrival <= t.we, gain: Math.max(0, kg - sh * n.tsize / 1000) };
+    });
+    r.G = r.rows.reduce(function (s, x) { return s + x.sh; }, 0);
+    r.H = r.rows.reduce(function (s, x) { return s + x.hh; }, 0);
+    r.harvKg = r.rows.reduce(function (s, x) { return s + x.kg; }, 0);
+    r.paidKg = r.rows.reduce(function (s, x) { return s + x.paid; }, 0);
+    r.revenue = r.rows.reduce(function (s, x) { return s + x.rev; }, 0);
+    r.seed = n.sr > 0 ? Math.ceil(r.G / (n.sr / 100)) : 0;
+    r.order = Math.ceil(r.seed / (1 - n.doa / 100));
+    r.nFeedEst = Math.max(0, r.G * n.tsize - r.seed * n.size) / 1000 * n.fcr;
+    r.gFeedEst = r.rows.reduce(function (s, x) { return s + x.gain * x.c.fcr; }, 0);
+    r.nReq = n.dens > 0 ? r.seed / n.dens : 0;
+    r.gReqDens = g.dens > 0 ? r.G / g.dens : 0; r.gReqBio = g.maxbio > 0 ? r.harvKg / g.maxbio : 0;
+    r.gReq = Math.max(r.gReqDens, r.gReqBio); r.gBind = r.gReqBio > r.gReqDens ? 'carrying capacity' : 'density';
+    /* selected capacity */
+    var capOf = function (c) { return M2 ? c.m2 : c.m3; };
+    if (st.mode === 'sandbox') {
+      var one = function (p) { return st.sb[p].l * st.sb[p].w * (M2 ? 1 : st.sb[p].d); };
+      r.nOne = one('n'); r.gOne = one('g'); r.nSel = r.nOne * st.sb.n.q; r.gSel = r.gOne * st.sb.g.q; r.gCount = st.sb.g.q;
+    } else {
+      r.nSel = st.nCages.reduce(function (s, id) { return s + capOf(cageById(id)); }, 0);
+      r.gSel = st.gCages.reduce(function (s, id) { return s + capOf(cageById(id)); }, 0);
+      r.gOne = M2 ? 16 : 48; r.gCount = st.gCages.length;
+    }
+    r.sig = JSON.stringify([r.seed, num(r.nSel), n.size, n.tsize, n.doc, n.sr, r.G, num(r.gSel), st.classes.map(function (c) { return [c.mix, c.mbw, c.doc, c.sr]; }), t.kg, t.cull, t.shrink, t.qc]);
+    return r;
+  }
+
   function simCohort(c) {
     var table = c.phase === 'Nursery' ? NURS_B : GROW_B, cum = 0, by = {}, fcr = null;
     for (var day = 1; day <= c.days; day++) {
       var mbw = c.w0 + (c.w1 - c.w0) * (day - 1) / Math.max(1, c.days - 1);
-      var sr = 100 - (100 - c.srEnd) * day / c.days;
-      var br = table[table.length - 1];
+      var sr = 100 - (100 - c.srEnd) * day / c.days, br = table[table.length - 1];
       for (var i = 0; i < table.length; i++) if (mbw < table[i][1]) { br = table[i]; break; }
       var pop = Math.round(c.stocking * sr / 100), bio = pop * mbw / 1000, kg = bio * br[3] / 100;
       cum += kg; by[br[2]] = (by[br[2]] || 0) + kg;
-      var gain = bio - c.stocking * c.w0 / 1000;
-      if (gain > 0) fcr = cum / gain;
+      var gain = bio - c.stocking * c.w0 / 1000; if (gain > 0) fcr = cum / gain;
     }
-    var cost = Object.keys(by).reduce(function (s, f) { return s + by[f] * (P.FEED_PRICE[f] || 0); }, 0);
-    return { kg: cum, cost: cost, fcr: fcr ? Math.round(fcr * 100) / 100 : null };
+    return { kg: cum, cost: Object.keys(by).reduce(function (s, f) { return s + by[f] * (P.FEED_PRICE[f] || 0); }, 0), fcr: fcr ? Math.round(fcr * 100) / 100 : null };
   }
-  function buildDemoFeed(sig, nSeed, nDoc) {
-    var n = simCohort({ phase: 'Nursery', stocking: nSeed, w0: v('n-size'), w1: v('n-tsize'), days: nDoc, srEnd: v('n-sr') });
-    var gKg = 0, gCost = 0, byClass = [];
-    S.classes.forEach(function (c, i) {
-      var g = simCohort({ phase: 'Grow-out', stocking: Math.round(R.rows[i].alloc), w0: v('n-tsize'), w1: c.mbw, days: c.doc, srEnd: R.rows[i].sr });
-      gKg += g.kg; gCost += g.cost; byClass[i] = { kg: g.kg, cost: g.cost, fcr: g.fcr };
-    });
-    return { code: 'FS-202611-0004', nurseryKg: n.kg, nurseryCost: n.cost, growKg: gKg, growCost: gCost, byClass: byClass, sig: sig, complete: true, demo: true };
+  function cohorts(st, r) {
+    return [{ key: 'nursery', name: 'Nursery · ' + (st.mode === 'sandbox' ? st.sb.n.q + ' sandbox cage(s)' : st.nCages.map(function (id) { return cageById(id).name; }).join(', ')), phase: 'Nursery', stocking: r.seed, area: Math.round(r.nSel * 100) / 100, w0: st.n.size, w1: st.n.tsize, days: st.n.doc, srEnd: st.n.sr, offset: 0, est: r.nFeedEst }]
+      .concat(r.rows.map(function (x, i) {
+        return { key: 'c' + i, name: 'Grow-out · ' + x.c.min + '-' + x.c.max + ' g', phase: 'Grow-out', stocking: x.sh, area: r.G ? Math.round(r.gSel * x.sh / r.G * 100) / 100 : 0, w0: st.n.tsize, w1: x.c.mbw, days: x.c.doc, srEnd: x.c.sr, offset: st.n.doc, est: x.gain * x.c.fcr };
+      }));
   }
-  function applyStep(step) {
-    var kick = {
-      1: 'Step #1 · Set the commodity, cages, and harvest allocation. Stop here, then generate the Feed Simulation.',
-      2: 'Step #2 · Feed Simulation is started. Profit stays blocked until every cage has a feed selected.',
-      3: 'Step #3 · Feed prices are in. Profit preview and baseline actions are available.'
-    };
-    if ($('step-kicker')) $('step-kicker').textContent = kick[step] || '';
-    document.querySelectorAll('[data-step-link]').forEach(function (a) {
-      a.classList.toggle('active', +a.getAttribute('data-step-link') === step);
-    });
-    $('profit-section').classList.toggle('step-off', step < 2);
-    $('profit-incomplete').classList.toggle('step-off', step !== 2);
-    $('profit-body').classList.toggle('step-off', step !== 3);
-    $('tech-block').classList.toggle('step-off', step !== 3);
-    $('calc-actions').classList.toggle('step-off', step !== 3);
-    if (step === 2) {
-      $('profit-incomplete').innerHTML = '<div class="alert alert-warning mb-0"><i class="bx bx-error-circle me-2"></i><strong>Feed Simulation is not complete.</strong> Each cage still has at least one day with no feed selected. Profit figures stay unavailable until every cage is complete and the feed prices are set.</div>';
-      $('feed-status-text').innerHTML = '<span class="text-warning fw-semibold"><i class="bx bx-error-circle"></i> Not complete. Each cage still has a day with no feed selected.</span>';
-      $('btn-generate').innerHTML = '<i class="bx bx-right-arrow-circle me-1"></i> Open Feed Simulation';
-    }
+  function demoFeed(st, r) {
+    var co = cohorts(st, r), n = simCohort(co[0]), gk = 0, gc = 0, by = [];
+    co.slice(1).forEach(function (c, i) { var s = simCohort(c); gk += s.kg; gc += s.cost; by[i] = { kg: s.kg, cost: s.cost, fcr: s.fcr }; });
+    return { code: 'FS-202611-0002', nurseryKg: n.kg, nurseryCost: n.cost, growKg: gk, growCost: gc, byClass: by, sig: r.sig, complete: true, demo: true };
+  }
+  function economics(st, r, feed) {
+    var e = {};
+    e.seed = r.order * st.c.seedp; e.nFeed = feed ? feed.nurseryCost : r.nFeedEst * P.REF_PRICE.nursery;
+    e.gFeed = feed ? feed.growCost : r.gFeedEst * P.REF_PRICE.growout;
+    e.other = r.harvKg * st.c.other; e.logi = r.harvKg * (1 - st.t.cull / 100) * st.c.logi;
+    e.cost = e.seed + e.nFeed + e.gFeed + e.other + e.logi; e.gp = r.revenue - e.cost; e.m = r.revenue ? e.gp / r.revenue : 0;
+    e.be = r.paidKg ? e.cost / r.paidKg : 0; e.sug = e.be / (1 - st.t.margin / 100);
+    return e;
   }
 
-  /* restore the draft when coming back from Feed Simulation */
-  var incoming = P.decode();
-  if (incoming && incoming.plan) {
-    var pl = incoming.plan;
-    Object.keys(pl.fields || {}).forEach(function (k) { if ($(k)) $(k).value = pl.fields[k]; });
-    $('mode-sandbox').checked = !!pl.sandbox; $('mode-infra').checked = !pl.sandbox;
-    $('g-match').checked = pl.match !== false;
-    S.preset = pl.preset; S.nCages = pl.nCages; S.gCages = pl.gCages; S.classes = pl.classes; S.code = pl.code;
-    S.feed = incoming.feed || null;
+  /* ---------- state binding ---------- */
+  function getK(path) { return path.split('.').reduce(function (o, k) { return o[k]; }, S); }
+  function setK(path, val) { var ks = path.split('.'), o = S; ks.slice(0, -1).forEach(function (k) { o = o[k]; }); o[ks[ks.length - 1]] = val; }
+  function fillInputs() {
+    document.querySelectorAll('[data-k]').forEach(function (el) { el.value = getK(el.dataset.k); });
+    $('mode-infra').checked = S.mode === 'infra'; $('mode-sandbox').checked = S.mode === 'sandbox';
   }
+  document.querySelectorAll('[data-k]').forEach(function (el) {
+    var h = function () { setK(el.dataset.k, el.hasAttribute('data-num') ? (parseFloat(el.value) || 0) : el.value); render(); };
+    el.addEventListener('change', h); if (el.type !== 'date' && el.tagName !== 'SELECT') el.addEventListener('input', h);
+  });
+  ['mode-infra', 'mode-sandbox'].forEach(function (id) { $(id).addEventListener('change', function () { S.mode = this.value; render(); }); });
 
-  function v(id) { return parseFloat($(id).value) || 0; }
-  function cageById(id) { return P.CAGES.filter(function (c) { return c.id === id; })[0]; }
-  function capOf(c) { return M2 ? c.m2 : c.m3; }
+  function step() { var m = /^#step-([1-5])$/.exec(location.hash); return m ? +m[1] : 1; }
 
-  function gauge(id, dens, range, sp) {
-    var max = range[1] * 1.2, scaleMax = max * 1.25;
-    var p = function (x) { return Math.min(100, x / scaleMax * 100); };
-    var zone, cls;
-    if (dens < range[0]) { zone = 'Capacity not used'; cls = 'bg-label-secondary'; }
-    else if (dens <= range[1]) { zone = 'Within standard'; cls = 'bg-label-success'; }
-    else if (dens <= max) { zone = 'Above standard (warning band +20%)'; cls = 'bg-label-warning'; }
-    else { zone = 'Overstocked'; cls = 'bg-label-danger'; }
-    $(id).innerHTML = '<div class="gauge-wrap mb-1"><div class="gauge">' +
-      '<span style="width:' + p(range[0]) + '%;background:#d9dee3"></span>' +
-      '<span style="width:' + (p(range[1]) - p(range[0])) + '%;background:#71dd37"></span>' +
-      '<span style="width:' + (p(max) - p(range[1])) + '%;background:#ffab00"></span>' +
-      '<span style="width:' + (100 - p(max)) + '%;background:#ff3e1d"></span></div>' +
-      '<span class="gauge-marker" style="left:calc(' + p(dens) + '% - 1px)"></span></div>' +
-      '<div class="d-flex flex-wrap gap-2 align-items-center small"><span class="badge ' + cls + '">' + dens.toFixed(1) + ' heads/' + U + ' · ' + zone + '</span>' +
-      '<span class="text-muted">Standard ' + range[0] + '-' + range[1] + ' heads/' + U + ' · ' + sp.src + '</span>' +
+  function gauge(id, dens, range, sp, U, label) {
+    var max = range[1] * 1.2, scaleMax = max * 1.25, p = function (x) { return Math.min(100, x / scaleMax * 100); };
+    var zone = dens < range[0] ? ['bg-label-secondary', 'Below standard, capacity not used'] : dens <= range[1] ? ['bg-label-success', 'Within standard'] : dens <= max ? ['bg-label-warning', 'Above standard (warning band +20%)'] : ['bg-label-danger', 'Overstocked'];
+    $(id).innerHTML = '<div class="gauge-wrap mb-1"><div class="gauge"><span style="width:' + p(range[0]) + '%;background:#d9dee3"></span><span style="width:' + (p(range[1]) - p(range[0])) + '%;background:#71dd37"></span><span style="width:' + (p(max) - p(range[1])) + '%;background:#ffab00"></span><span style="width:' + (100 - p(max)) + '%;background:#ff3e1d"></span></div><span class="gauge-marker" style="left:calc(' + p(dens) + '% - 1px)"></span></div>' +
+      '<div class="d-flex flex-wrap gap-2 align-items-center small"><span class="fw-semibold">' + label + '</span><span class="badge ' + zone[0] + '">' + num(dens, 1) + ' heads/' + U + ' · ' + zone[1] + '</span><span class="text-muted">Standard ' + range[0] + '-' + range[1] + ' heads/' + U + '</span>' +
       (sp.status !== 'Verified' ? '<span class="badge bg-label-warning">' + (sp.status === 'Draft standard' ? 'Draft standard' : 'Standard not yet verified') + '</span>' : '') + '</div>';
   }
-
-  /* cages: one pool (Cage 1-10) for nursery and grow-out */
   function cageStatus(c, from, until) {
     var o = P.OCC[c.id];
     if (!o) return ['success', 'Available'];
     if (D.overlap(o.from, o.until, from, until)) return ['danger', o.kind + ': ' + o.ref + ' until ' + D.fmt(o.until)];
     return ['secondary', o.kind + ' until ' + D.fmt(o.until) + ', free in this window'];
   }
-  function renderCages(target, phase, win) {
+  function renderCages(target, phase, win, r) {
     var mine = phase === 'n' ? S.nCages : S.gCages, other = phase === 'n' ? S.gCages : S.nCages;
     $(target).innerHTML = P.CAGES.map(function (c) {
       var sel = mine.indexOf(c.id) > -1, taken = other.indexOf(c.id) > -1, st = cageStatus(c, win[0], win[1]);
+      var tone = taken ? 'muted' : st[0] === 'secondary' ? 'muted' : st[0];
+      var icon = taken ? 'bx-minus-circle' : st[0] === 'danger' ? 'bx-error' : st[0] === 'success' ? 'bx-check-circle' : 'bx-time-five';
       return '<label class="cage-box' + (sel ? ' sel' : '') + (taken ? ' off' : '') + '" for="' + phase + 'c' + c.id + '">' +
         '<span class="form-check mb-1 d-block"><input class="form-check-input" type="checkbox" id="' + phase + 'c' + c.id + '" data-cage="' + c.id + '" data-phase="' + phase + '"' + (sel ? ' checked' : '') + (taken ? ' disabled' : '') + '>' +
-        '<span class="fw-semibold">' + c.name + '</span> <span class="text-muted small">' + capOf(c) + ' ' + U + '</span></span>' +
-        '<span class="d-block small lh-sm text-' + (taken ? 'muted' : st[0] === 'secondary' ? 'muted' : st[0]) + '"><i class="bx ' + (taken ? 'bx-minus-circle' : st[0] === 'danger' ? 'bx-error' : st[0] === 'success' ? 'bx-check-circle' : 'bx-time-five') + ' me-1"></i>' + (taken ? 'Used in ' + (phase === 'n' ? 'Grow-out' : 'Nursery') : st[1]) + '</span></label>';
+        '<span class="fw-semibold">' + c.name + '</span> <span class="text-muted small">' + (r.M2 ? c.m2 : c.m3) + ' ' + r.U + '</span></span>' +
+        '<span class="d-block small lh-sm text-' + tone + '"><i class="bx ' + icon + ' me-1"></i>' + (taken ? 'Used in ' + (phase === 'n' ? 'Grow-out' : 'Nursery') : st[1]) + '</span></label>';
     }).join('');
     $(target).querySelectorAll('[data-cage]').forEach(function (el) {
       el.addEventListener('change', function () {
         var list = el.dataset.phase === 'n' ? S.nCages : S.gCages, id = +el.dataset.cage;
         if (el.checked) list.push(id); else list.splice(list.indexOf(id), 1);
-        list.sort(function (a, b) { return a - b; });
-        calc();
+        list.sort(function (a, b) { return a - b; }); render();
       });
     });
   }
-  function capacity(pre, list) {
-    if (!SANDBOX) {
-      var tot = list.reduce(function (s, id) { return s + capOf(cageById(id)); }, 0);
-      return { total: tot, one: list.length ? capOf(cageById(list[0])) : (M2 ? 16 : 48), count: list.length, note: list.length + ' cage(s): ' + (list.map(function (id) { return cageById(id).name; }).join(', ') || '-') + ' = ' };
-    }
-    var one = v(pre + '-l') * v(pre + '-w') * (M2 ? 1 : v(pre + '-d')), q = Math.max(0, Math.round(v(pre + '-q')));
-    return { total: one * q, one: one, count: q, note: q + (q === 1 ? ' cage' : ' cages') + ' of ' + v(pre + '-l') + ' × ' + v(pre + '-w') + (M2 ? '' : ' × ' + v(pre + '-d')) + ' m = ' };
-  }
 
-  /* size classes */
-  function renderClasses() {
-    var simCol = !!viewFeed;
-    $('alloc-body').innerHTML = S.classes.map(function (c, i) {
-      var r = R.rows[i], bad = c.mbw < c.min || c.mbw > c.max;
-      var simF = viewFeed && viewFeed.byClass && viewFeed.byClass[i] ? viewFeed.byClass[i].fcr : null;
-      var inp = function (f, cls, step, lab) { return '<input type="number"' + (step ? ' step="' + step + '"' : '') + ' class="form-control form-control-sm ' + cls + '" value="' + c[f] + '" data-c="' + i + '" data-f="' + f + '" aria-label="' + lab + '">'; };
-      return '<tr>' +
-        '<td><div class="d-flex align-items-center gap-1">' + inp('min', 'w-num', 0, 'Min weight') + '-' + inp('max', 'w-num', 0, 'Max weight') + '</div></td>' +
-        '<td>' + inp('mbw', 'w-num' + (bad ? ' is-invalid' : ''), 0, 'Target MBW') + '</td>' +
-        '<td>' + inp('pct', 'w-num', 0.01, 'Allocation') + '</td>' +
-        '<td>' + inp('doc', 'w-num', 0, 'DOC') + '</td>' +
-        '<td>' + inp('sr', 'w-num', 0.5, 'SR') + '</td>' +
-        '<td>' + inp('fcr', 'w-num', 0.05, 'FCR target') + '</td>' +
-        '<td class="sim-col">' + (simF ? '<span class="' + (simF > c.fcr * 1.1 ? 'text-warning fw-semibold' : '') + '">' + simF.toFixed(2) + '</span>' : '-') + '</td>' +
-        '<td class="text-end">' + int(r.harvested) + '</td><td class="text-end">' + num(r.kg) + '</td>' +
-        '<td class="small">' + D.fmt(r.date) + '</td>' +
-        '<td data-hide-roles="field_team">' + inp('local', 'w-price', 0, 'Local price') + '</td>' +
-        '<td data-hide-roles="field_team">' + inp('exp', 'w-num', 0, 'Export share') + '</td>' +
-        '<td data-hide-roles="field_team">' + inp('expPrice', 'w-price', 0, 'Export price') + '</td>' +
+  function renderStep1(r) {
+    $('cls1-body').innerHTML = r.rows.map(function (x, i) {
+      var c = x.c, inp = function (f, cls, lab) { return '<input type="number" class="form-control form-control-sm ' + cls + '" value="' + c[f] + '" data-c="' + i + '" data-f="' + f + '" aria-label="' + lab + '">'; };
+      return '<tr><td><div class="d-flex align-items-center gap-1">' + inp('min', 'w-num', 'Min weight') + '-' + inp('max', 'w-num', 'Max weight') + '</div></td>' +
+        '<td>' + inp('mix', 'w-num', 'Share of kg sold') + '</td><td class="text-end">' + num(x.paidT) + '</td>' +
+        '<td data-hide-roles="field_team">' + inp('price', 'w-price', 'Price paid') + '</td><td class="text-end font-monospace" data-hide-roles="field_team">' + idr(x.paidT * x.price) + '</td>' +
         '<td><button type="button" class="btn btn-sm btn-outline-danger" data-del="' + i + '"' + (S.classes.length < 2 ? ' disabled' : '') + ' aria-label="Remove size class"><i class="bx bx-trash"></i></button></td></tr>';
     }).join('');
-    document.querySelectorAll('.sim-col').forEach(function (e) { e.classList.toggle('d-none', !simCol); });
-    $('alloc-body').querySelectorAll('[data-f]').forEach(function (el) {
-      el.addEventListener('change', function () {
-        var c = S.classes[+el.dataset.c], f = el.dataset.f;
-        c[f] = parseFloat(el.value) || 0;
-        if (f === 'sr') { S.preset = 'custom'; c.sr0 = c.sr; }
-        if ((f === 'min' || f === 'max') && (c.mbw < c.min || c.mbw > c.max)) c.mbw = Math.round((c.min + c.max) / 2);
-        calc();
-      });
-    });
-    $('alloc-body').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { S.classes.splice(+b.dataset.del, 1); calc(); }); });
+    var ok = Math.abs(r.mixTot - 100) < 0.001;
+    $('mix-total').className = 'badge ' + (ok ? 'bg-label-success' : 'bg-label-danger');
+    $('mix-total').textContent = num(r.mixTot) + '%' + (ok ? '' : ' (must be 100%)');
+    $('mix-kg').textContent = num(r.rows.reduce(function (s, x) { return s + x.paidT; }, 0));
+    $('mix-rev').textContent = idr(r.rows.reduce(function (s, x) { return s + x.paidT * x.price; }, 0));
+    $('t-kg-note').textContent = num(S.t.kg / 1000, 2) + ' t paid by the buyer';
   }
-
-  function calc() {
-    var sp = SPECIES[$('p-species').value];
-    SANDBOX = $('mode-sandbox').checked; M2 = sp.basis === 'm2'; U = M2 ? 'm²' : 'm³';
-    var margin = v('p-margin') / 100, start = $('p-start').value || P.TODAY;
-    document.querySelectorAll('.u-cap').forEach(function (e) { e.textContent = U; });
-    document.querySelectorAll('.infra-only').forEach(function (e) { e.classList.toggle('d-none', SANDBOX); });
-    document.querySelectorAll('.sandbox-only').forEach(function (e) { e.classList.toggle('d-none', !SANDBOX); });
-    document.querySelectorAll('.depth-field').forEach(function (e) { e.classList.toggle('d-none', M2); });
-    $('site-req').classList.toggle('d-none', SANDBOX); $('site-opt').classList.toggle('d-none', !SANDBOX);
-    $('mode-note').textContent = SANDBOX ? 'Type cage dimensions to evaluate cages you do not have yet.' : 'Pick registered cages (Cage 1-10). One pool for nursery and grow-out.';
+  function renderStep2(r) {
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('active', b.dataset.preset === S.preset); });
-    var pr = PRESETS[S.preset] || { sr: 0, adj: 0 };
-    $('preset-note').textContent = S.preset === 'custom' ? 'Custom: SR edited per size class, market price 0%.' : S.preset.charAt(0).toUpperCase() + S.preset.slice(1) + ': SR per size class ' + (pr.sr >= 0 ? '+' : '') + pr.sr + ' pt, market price ' + (pr.adj >= 0 ? '+' : '') + pr.adj + '%.';
-
-    /* implementation dates */
-    var nDoc = v('n-doc'), maxDoc = Math.max.apply(null, S.classes.map(function (c) { return c.doc; }).concat([0]));
-    var nEnd = D.add(start, nDoc), gEnd = D.add(nEnd, maxDoc), end = $('p-end').value;
-    $('n-window').textContent = D.fmt(start) + ' - ' + D.fmt(nEnd);
-    $('g-window').textContent = D.fmt(nEnd) + ' - ' + D.fmt(gEnd);
-    $('date-note').innerHTML = end && D.days(end, gEnd) > 0
-      ? '<div class="alert alert-warning small py-2 mb-0"><i class="bx bx-error-circle me-1"></i>End is before the last harvest (' + D.fmt(gEnd) + '). <a href="#" id="use-end">Use ' + D.fmt(gEnd) + '</a></div>'
-      : '<div class="small text-muted">Nursery ' + nDoc + ' days + longest size class ' + maxDoc + ' days, last harvest ' + D.fmt(gEnd) + '.</div>';
-    if ($('use-end')) $('use-end').onclick = function (e) { e.preventDefault(); $('p-end').value = gEnd; calc(); };
-
-    /* nursery */
-    var nC = capacity('n', S.nCages), nVol = nC.total;
-    $('n-vol').innerHTML = nC.note + '<span class="fw-semibold">' + num(nVol, nVol % 1 ? 2 : 0) + ' ' + U + '</span>';
-    var nSeed = Math.round(nVol * v('n-density')), nOut = Math.round(nSeed * v('n-sr') / 100);
-    var nGainKg = Math.max(0, nOut * v('n-tsize') / 1000 - nSeed * v('n-size') / 1000);
-    var seedCost = nSeed * v('n-seedp');
-    $('n-seed').textContent = int(nSeed) + ' heads'; $('n-out').textContent = int(nOut) + ' heads';
-    gauge('n-gauge', v('n-density'), sp.nursery, sp);
-
-    /* grow-out */
-    var gC = capacity('g', S.gCages), gVol = gC.total;
-    $('g-vol').innerHTML = gC.note + '<span class="fw-semibold">' + num(gVol, gVol % 1 ? 2 : 0) + ' ' + U + '</span>';
-    var match = $('g-match').checked;
-    if (match && gVol > 0) $('g-dens').value = Math.round(nOut / gVol * 100) / 100;
-    var gDens = v('g-dens'); $('g-dens-range').value = gDens;
-    var gIn = match ? nOut : Math.round(gDens * gVol), capMsg = '';
-    $('g-in-note').textContent = num(gDens, 2) + ' × ' + num(gVol, gVol % 1 ? 2 : 0) + ' ' + U;
-    if (!match && gVol > 0) {
-      var diff = nOut - gIn, needN = gIn / Math.max(0.01, v('n-sr') / 100) / Math.max(0.01, nVol);
-      if (diff > 0) capMsg += '<div class="alert alert-warning mt-2 mb-0 small"><i class="bx bx-error-circle me-2"></i>Nursery produces ' + int(nOut) + ' heads but grow-out takes ' + int(gIn) + '. ' + int(diff) + ' surplus juveniles are not in the revenue: sell them, add ' + Math.ceil(diff / Math.max(0.01, gDens) / gC.one) + ' grow-out cage(s) at this density, or lower nursery density to ' + num(needN, 1) + ' heads/' + U + '.</div>';
-      else if (diff < 0) {
-        capMsg += '<div class="alert alert-warning mt-2 mb-0 small"><i class="bx bx-error-circle me-2"></i>Grow-out needs ' + int(gIn) + ' heads but nursery produces only ' + int(nOut) + ' (short ' + int(-diff) + '). Raise nursery density to ' + num(needN, 1) + ' heads/' + U + ' or add a nursery cage.</div>';
-        gIn = nOut; $('g-in-note').textContent = 'Limited by nursery output · actual ' + num(gIn / gVol, 2) + ' heads/' + U;
-      }
+    var pr = PRESETS[S.preset];
+    $('preset-note').textContent = !pr ? 'Custom: SR edited per size class.' : S.preset.charAt(0).toUpperCase() + S.preset.slice(1) + ': SR per size class ' + (pr.sr >= 0 ? '+' : '') + pr.sr + ' pt, buyer price ' + (pr.adj >= 0 ? '+' : '') + pr.adj + '%.';
+    $('cls2-body').innerHTML = r.rows.map(function (x, i) {
+      var c = x.c, bad = c.mbw < c.min || c.mbw > c.max, inp = function (f, step, lab, extra) { return '<input type="number"' + (step ? ' step="' + step + '"' : '') + ' class="form-control form-control-sm w-num' + (extra || '') + '" value="' + c[f] + '" data-c="' + i + '" data-f="' + f + '" aria-label="' + lab + '">'; };
+      return '<tr><td class="fw-semibold">' + c.min + '-' + c.max + ' g</td><td>' + inp('mbw', 0, 'Target MBW', bad ? ' is-invalid' : '') + '</td><td>' + inp('doc', 0, 'DOC') + '</td><td>' + inp('sr', 0.5, 'SR') + '</td><td>' + inp('fcr', 0.05, 'FCR target') + '</td>' +
+        '<td class="text-end">' + int(x.hh) + '</td><td class="text-end fw-semibold">' + int(x.sh) + '</td><td class="small">' + D.fmt(x.harvest) + '</td>' +
+        '<td class="small">' + D.fmt(x.arrival) + ' ' + (x.inWin ? '<span class="badge bg-label-success">In window</span>' : '<span class="badge bg-label-warning">Outside window</span>') + '</td></tr>';
+    }).join('');
+    $('tot-hh').textContent = int(r.H); $('tot-sh').textContent = int(r.G);
+    var out = r.rows.filter(function (x) { return !x.inWin; });
+    $('window-warn').innerHTML = out.length ? '<div class="alert alert-warning small py-2"><i class="bx bx-error-circle me-1"></i>' + out.map(function (x) { return x.c.min + '-' + x.c.max + ' g arrives ' + D.fmt(x.arrival); }).join('; ') + ', outside the delivery window ' + D.fmt(S.t.ws) + ' - ' + D.fmt(S.t.we) + '. Shorten the DOC gap between classes or widen the window.</div>' : '';
+    $('n-std').textContent = 'Standard ' + r.sp.nursery[0] + '-' + r.sp.nursery[1];
+    $('g-std').textContent = 'Standard ' + r.sp.growout[0] + '-' + r.sp.growout[1];
+    $('std-src').textContent = 'Density source: ' + r.sp.src + (r.sp.status !== 'Verified' ? ' (' + r.sp.status.toLowerCase() + ')' : '') + '. Max biomass is a planning assumption.';
+    var t = S.t, n = S.n;
+    var chain = [
+      ['Sold to the buyer (target)', num(t.kg) + ' kg', '', 'Commercial target'],
+      ['Arrives at the buyer', num(r.arrive) + ' kg', '-' + num(r.arrive - t.kg) + ' kg', 'Buyer QC rejection ' + t.qc + '%'],
+      ['Shipped from the farm', num(r.ship) + ' kg', '-' + num(r.ship - r.arrive) + ' kg', 'Transport shrink ' + t.shrink + '%'],
+      ['Harvested (needed)', num(r.harvNeed) + ' kg', '-' + num(r.harvNeed - r.ship) + ' kg', 'Farm grading cull ' + t.cull + '%'],
+      ['Heads to harvest', int(r.H) + ' heads', '', 'Kg per class ÷ target MBW, rounded up (' + num(r.harvKg) + ' kg)'],
+      ['Heads to stock in grow-out', int(r.G) + ' heads', '-' + int(r.G - r.H) + ' heads', 'Grow-out SR per class (' + num(r.H / r.G * 100, 1) + '% overall)'],
+      ['Seed to stock in nursery', int(r.seed) + ' heads', '-' + int(r.seed - r.G) + ' heads', 'Nursery SR ' + n.sr + '%'],
+      ['Juveniles to procure', int(r.order) + ' heads', '-' + int(r.order - r.seed) + ' heads', 'Seed loss on arrival ' + n.doa + '%']
+    ];
+    $('chain-body').innerHTML = chain.map(function (c, i) {
+      return '<tr' + (i === chain.length - 1 ? ' class="fw-semibold"' : '') + '><td>' + c[0] + '</td><td class="text-end">' + c[1] + '</td><td class="text-end text-danger">' + c[2] + '</td><td class="small text-muted">' + c[3] + '</td></tr>';
+    }).join('');
+    $('req-kpis').innerHTML = [
+      ['Juveniles to procure', int(r.order) + ' heads', 'Arrive by ' + D.fmt(r.nStart) + ' at ' + n.size + ' g'],
+      ['Total feed needed (estimate)', num(r.nFeedEst + r.gFeedEst, 0) + ' kg', 'Nursery ' + num(r.nFeedEst, 0) + ' + grow-out ' + num(r.gFeedEst, 0) + ' kg, by FCR target'],
+      ['Nursery volume', num(r.nReq, 1) + ' ' + r.U, int(r.seed) + ' heads at ' + n.dens + '/' + r.U],
+      ['Grow-out volume', num(r.gReq, 1) + ' ' + r.U, 'Set by ' + r.gBind + ' (density ' + num(r.gReqDens, 1) + ', biomass ' + num(r.gReqBio, 1) + ')'],
+      ['Nursery start', D.fmt(r.nStart), 'Transfer ' + D.fmt(r.transfer)],
+      ['Harvest lots', r.rows.length + ' lots', D.fmt(r.rows[0] ? r.rows[0].harvest : '') + ' to ' + D.fmt(r.lastHarvest)]
+    ].map(function (k) { return '<div class="col-sm-6 col-lg-4"><div class="border rounded-3 p-3 h-100"><span class="text-muted fs-7 d-block">' + k[0] + '</span><span class="fs-5 fw-bold">' + k[1] + '</span><span class="small text-muted d-block">' + k[2] + '</span></div></div>'; }).join('');
+  }
+  function renderStep3(r) {
+    var sb = S.mode === 'sandbox';
+    document.querySelectorAll('.infra-only').forEach(function (e) { e.classList.toggle('d-none', sb); });
+    document.querySelectorAll('.sandbox-only').forEach(function (e) { e.classList.toggle('d-none', !sb); });
+    document.querySelectorAll('.depth-field').forEach(function (e) { e.classList.toggle('d-none', r.M2); });
+    $('site-req').classList.toggle('d-none', sb); $('site-opt').classList.toggle('d-none', !sb);
+    $('mode-note').textContent = sb ? 'Type cage dimensions to evaluate cages you do not have yet.' : 'Pick registered cages (Cage 1-10). One pool for nursery and grow-out.';
+    $('n-window').textContent = D.fmt(r.nStart) + ' - ' + D.fmt(r.transfer);
+    $('g-window').textContent = D.fmt(r.transfer) + ' - ' + D.fmt(r.lastHarvest);
+    if (!sb) { renderCages('n-cages', 'n', [r.nStart, r.transfer], r); renderCages('g-cages', 'g', [r.transfer, r.lastHarvest], r); }
+    var nD = r.nSel ? r.seed / r.nSel : 0, gD = r.gSel ? r.G / r.gSel : 0, gB = r.gSel ? r.harvKg / r.gSel : 0;
+    gauge('n-gauge', nD, r.sp.nursery, r.sp, r.U, 'Nursery');
+    gauge('g-gauge', gD, r.sp.growout, r.sp, r.U, 'Grow-out');
+    var chk = function (req, sel) { return sel + 0.0001 >= req ? '<span class="badge bg-label-success">Enough</span>' : '<span class="badge bg-label-danger">Short ' + num(req - sel, 1) + ' ' + r.U + '</span>'; };
+    $('cap-body').innerHTML =
+      '<tr><td>Nursery</td><td class="text-end">' + num(r.nReq, 1) + ' ' + r.U + '</td><td class="text-end">' + num(r.nSel, 1) + ' ' + r.U + '</td><td class="text-end">' + (r.nSel ? num(r.nReq / r.nSel * 100, 0) : 0) + '%</td><td class="text-end">' + num(nD, 1) + '/' + r.U + '</td><td class="text-end">-</td><td>' + chk(r.nReq, r.nSel) + '</td></tr>' +
+      '<tr><td>Grow-out</td><td class="text-end">' + num(r.gReq, 1) + ' ' + r.U + '</td><td class="text-end">' + num(r.gSel, 1) + ' ' + r.U + '</td><td class="text-end">' + (r.gSel ? num(r.gReq / r.gSel * 100, 0) : 0) + '%</td><td class="text-end">' + num(gD, 1) + '/' + r.U + '</td><td class="text-end">' + num(gB, 1) + ' kg/' + r.U + (gB > S.g.maxbio ? ' <span class="badge bg-label-danger">Over ' + S.g.maxbio + '</span>' : '') + '</td><td>' + chk(r.gReq, r.gSel) + '</td></tr>';
+    var msgs = [];
+    if (r.gSel > r.gReq * 1.25 && r.gSel > 0) {
+      var extraHeads = Math.floor(r.gSel * S.g.dens) - r.G, perHead = r.G ? r.paidKg / r.G : 0;
+      msgs.push('<div class="alert alert-info small py-2"><i class="bx bx-info-circle me-1"></i>The selected grow-out cages are ' + num(r.gReq / r.gSel * 100, 0) + '% used. At ' + S.g.dens + ' heads/' + r.U + ' they could carry ' + int(extraHeads) + ' more heads, about ' + num(extraHeads * perHead, 0) + ' kg more to sell.</div>');
     }
-    $('g-in').textContent = int(gIn) + ' heads';
-    $('g-w0').textContent = v('n-tsize') + ' g';
-    gauge('g-gauge', gDens, sp.growout, sp);
-    if (gDens > sp.growout[1] * 1.2 && gVol > 0) {
-      var need = Math.ceil(gIn / sp.growout[1] / gC.one) - gC.count;
-      capMsg += '<div class="alert alert-danger mt-2 mb-0 small"><i class="bx bx-error-circle me-2"></i>Grow-out density ' + num(gDens, 1) + ' heads/' + U + ' is above the standard limit. ' +
-        (match ? (SANDBOX ? 'Increase quantity to ' + (gC.count + need) : 'Add ' + need + ' cage(s)') + ' to stay ≤ ' + sp.growout[1] + ' heads/' + U + '.' : 'Lower it to ≤ ' + sp.growout[1] + ' heads/' + U + '.') + '</div>';
-    }
-    $('g-capacity').innerHTML = capMsg;
-
-    /* cage availability against the plan windows */
-    if (!SANDBOX) {
-      renderCages('n-cages', 'n', [start, nEnd]); renderCages('g-cages', 'g', [nEnd, gEnd]);
+    $('cap-warn').innerHTML = msgs.join('');
+    if (!sb) {
       var conf = [];
-      S.nCages.forEach(function (id) { var st = cageStatus(cageById(id), start, nEnd); if (st[0] === 'danger') conf.push(cageById(id).name + ' (Nursery): ' + st[1]); });
-      S.gCages.forEach(function (id) { var st = cageStatus(cageById(id), nEnd, gEnd); if (st[0] === 'danger') conf.push(cageById(id).name + ' (Grow-out): ' + st[1]); });
-      $('cage-conflict').innerHTML = conf.length ? '<div class="alert alert-danger small mb-0"><i class="bx bx-error me-2"></i>Selected cages are not free in the plan window:<ul class="mb-0 mt-1">' + conf.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>Pick another cage or move the start date.</div>' : '';
+      S.nCages.forEach(function (id) { var st = cageStatus(cageById(id), r.nStart, r.transfer); if (st[0] === 'danger') conf.push(cageById(id).name + ' (Nursery): ' + st[1]); });
+      S.gCages.forEach(function (id) { var st = cageStatus(cageById(id), r.transfer, r.lastHarvest); if (st[0] === 'danger') conf.push(cageById(id).name + ' (Grow-out): ' + st[1]); });
+      $('cage-conflict').innerHTML = conf.length ? '<div class="alert alert-danger small mb-0"><i class="bx bx-error me-2"></i>Selected cages are not free in the plan window:<ul class="mb-0 mt-1">' + conf.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' : '';
     } else $('cage-conflict').innerHTML = '';
-
-    /* size classes */
-    var totPct = S.classes.reduce(function (s, c) { return s + c.pct; }, 0);
-    var revenue = 0, harvestKg = 0, headsSum = 0, gFeedEst = 0;
-    R.rows = S.classes.map(function (c) {
-      var alloc = gIn * c.pct / 100, sr = Math.max(0, Math.min(100, c.sr));
-      var harvested = Math.round(alloc * sr / 100), kg = harvested * c.mbw / 1000;
-      var localP = c.local * (1 + pr.adj / 100), expP = c.expPrice * (1 + pr.adj / 100);
-      revenue += kg * (1 - c.exp / 100) * localP + kg * c.exp / 100 * expP;
-      gFeedEst += Math.max(0, kg - alloc * v('n-tsize') / 1000) * c.fcr * P.REF_PRICE.growout;
-      harvestKg += kg; headsSum += harvested;
-      return { alloc: alloc, harvested: harvested, kg: kg, localP: localP, date: D.add(nEnd, c.doc), sr: sr };
-    });
-    var sig = JSON.stringify([nSeed, num(nVol), v('n-size'), v('n-tsize'), nDoc, v('n-sr'), gIn, num(gVol), S.classes.map(function (c) { return [c.pct, c.mbw, c.doc, c.sr]; })]);
-    var step = currentStep();
-    var realFeed = S.feed && !S.feed.demo ? S.feed : null;
-    if (step !== 3) viewFeed = null;
-    else if (realFeed && realFeed.complete !== false) viewFeed = realFeed;
-    else viewFeed = buildDemoFeed(sig, nSeed, nDoc);
-    renderClasses();
-    var ok = Math.abs(totPct - 100) < 0.001;
-    $('alloc-total').className = 'badge ' + (ok ? 'bg-label-success' : 'bg-label-danger');
-    $('alloc-total').textContent = num(totPct) + '%' + (ok ? '' : ' (must be 100%)');
-    $('alloc-heads').textContent = int(headsSum); $('alloc-kg').textContent = num(harvestKg);
-    var warns = [];
-    S.classes.forEach(function (c, i) { if (c.mbw < c.min || c.mbw > c.max) warns.push('Size class ' + (i + 1) + ': target MBW ' + c.mbw + ' g is outside ' + c.min + '-' + c.max + ' g.'); });
-    S.classes.forEach(function (c, i) { S.classes.forEach(function (d2, j) { if (j > i && c.min < d2.max && d2.min < c.max) warns.push('Size classes ' + (i + 1) + ' and ' + (j + 1) + ' overlap.'); }); });
-    $('class-warn').innerHTML = warns.length ? '<div class="alert alert-danger small py-2 mb-0 mt-2">' + warns.join('<br>') + '</div>' : '';
-
-    /* feed: estimate until a current Feed Simulation exists */
-    var feedState = !viewFeed ? 'none' : (viewFeed.sig === sig ? 'current' : 'stale');
-    var nFeed = feedState === 'none' ? nGainKg * v('n-fcr') * P.REF_PRICE.nursery : viewFeed.nurseryCost;
-    var gFeed = feedState === 'none' ? gFeedEst : viewFeed.growCost;
-    var other = harvestKg * v('g-other');
-    var cost = seedCost + nFeed + gFeed + other;
-    var gp = revenue - cost, mPct = revenue > 0 ? gp / revenue : 0;
-    var be = harvestKg > 0 ? cost / harvestKg : 0, sug = be / (1 - margin);
-    var mCls = mPct >= margin ? 'success' : (mPct > 0 ? 'warning' : 'danger');
-
-    $('profit-warn').innerHTML = {
-      none: '<div class="alert alert-warning small"><i class="bx bx-error me-2"></i><strong>Nursery feed and Grow-out feed are estimates</strong> (FCR target × biomass gain × catalog reference price) and do not reflect the real feeding plan. Use <em>Save Draft and Generate Feed Simulation</em>.</div>',
-      stale: '<div class="alert alert-warning small"><i class="bx bx-error me-2"></i><strong>Inputs changed after ' + (viewFeed ? viewFeed.code : '') + '.</strong> Feed cost below comes from the old simulation. Generate the Feed Simulation again.</div>',
-      current: ''
-    }[feedState];
-    $('feed-status-text').innerHTML = feedState === 'none' ? 'Not generated yet. Generate the Feed Simulation after the size classes are valid.'
-      : feedState === 'stale' ? '<span class="text-warning fw-semibold">' + viewFeed.code + ' is out of date. Generate again.</span>'
-        : '<span class="text-success"><i class="bx bx-check-circle"></i> ' + viewFeed.code + ' · ' + num(viewFeed.nurseryKg + viewFeed.growKg) + ' kg feed</span>';
-    $('btn-generate').innerHTML = '<i class="bx bx-right-arrow-circle me-1"></i> ' + (feedState === 'current' ? 'Save Draft and Open Feed Simulation' : 'Save Draft and Generate Feed Simulation');
-    $('feed-banner').innerHTML = step === 3 && feedState === 'current' ? '<div class="alert alert-success border-0 shadow-sm"><i class="bx bx-check-circle me-2"></i>' + viewFeed.code + ' applied. Nursery feed and Grow-out feed now come from the Feed Simulation. This plan can be saved as a baseline.</div>' : '';
-    $('draft-badge').textContent = S.code ? S.code + ' · Draft' : 'Unsaved';
-
-    var badge = feedState === 'current' ? '' : ' <span class="badge bg-label-warning"><i class="bx bx-error"></i> ' + (feedState === 'none' ? 'Estimate' : 'Out of date') + '</span>';
-    var feedSrc = function (ph) { return feedState === 'none' ? 'FCR target × gain × ' + idr(P.REF_PRICE[ph]) + '/kg (catalog reference)' : viewFeed.code + ' · ' + num(ph === 'nursery' ? viewFeed.nurseryKg : viewFeed.growKg) + ' kg × price per feed size'; };
+  }
+  function feedState(r) {
+    if (!S.feed || S.feed.demo) return 'none';
+    if (S.feed.sig !== r.sig) return 'stale';
+    return S.feed.complete === false ? 'incomplete' : 'current';
+  }
+  function renderStep4(r) {
+    var fs = feedState(r), co = cohorts(S, r);
+    var txt = {
+      none: ['secondary', 'bx-time-five', 'Feed Simulation not generated yet. Use <em>Save Draft and Generate Feed Simulation</em> in Step 3.'],
+      incomplete: ['warning', 'bx-error-circle', '<strong>' + (S.feed && S.feed.code) + ' is not complete.</strong> At least one cohort still has a day with no feed selected. Profit stays unavailable until every cohort is complete.'],
+      stale: ['warning', 'bx-error', '<strong>Inputs changed after ' + (S.feed && S.feed.code) + '.</strong> Generate the Feed Simulation again.'],
+      current: ['success', 'bx-check-circle', '<strong>' + (S.feed && S.feed.code) + ' is complete:</strong> ' + num(S.feed ? S.feed.nurseryKg + S.feed.growKg : 0) + ' kg feed. Continue to Step 5.']
+    }[fs];
+    $('fs-status').innerHTML = '<div class="alert alert-' + txt[0] + ' small"><i class="bx ' + txt[1] + ' me-2"></i>' + txt[2] + '</div>';
+    $('coh-body').innerHTML = co.map(function (c) { return '<tr><td>' + c.name + '</td><td class="text-end">' + int(c.stocking) + '</td><td class="text-end">' + num(c.area) + ' ' + r.U + '</td><td class="text-end">' + c.w0 + ' → ' + c.w1 + '</td><td class="text-end">' + c.days + '</td><td class="text-end">' + c.srEnd + '%</td><td class="text-end">' + num(c.est) + '</td></tr>'; }).join('');
+  }
+  function renderStep5(r) {
+    var fs = feedState(r), feed = fs === 'current' ? S.feed : demoFeed(S, r), e = economics(S, r, feed), margin = S.t.margin / 100;
+    var mCls = e.m >= margin ? 'success' : (e.m > 0 ? 'warning' : 'danger');
+    $('profit-warn').innerHTML = fs === 'current' ? '' : '<div class="alert alert-info small"><i class="bx bx-info-circle me-2"></i>Mockup preview: feed cost below uses the default feed brackets because ' + (fs === 'none' ? 'no Feed Simulation was generated in this session' : 'the Feed Simulation is not complete or out of date') + '. In the app this step opens only after Step 4 is complete.</div>';
     $('kpis').innerHTML = [
-      ['Revenue', idr(revenue), 'Local + export', ''],
-      ['Projected cost', idr(cost), 'Seed + feed + other direct' + badge, ''],
-      ['Gross profit', idr(gp), 'Revenue − cost', 'text-' + mCls],
-      ['Margin', num(mPct * 100) + '%', '<span class="badge bg-label-' + mCls + '">' + (mPct >= margin ? 'Meets target ' : 'Below target ') + (margin * 100) + '%</span>', 'text-' + mCls]
+      ['Revenue', idr(r.revenue), num(r.paidKg) + ' kg sold', ''],
+      ['Total cost', idr(e.cost), 'Seed, feed, other, logistics', ''],
+      ['Gross profit', idr(e.gp), 'Revenue − cost', 'text-' + mCls],
+      ['Margin', num(e.m * 100) + '%', '<span class="badge bg-label-' + mCls + '">' + (e.m >= margin ? 'Meets target ' : 'Below target ') + S.t.margin + '%</span>', 'text-' + mCls]
     ].map(function (k) { return '<div class="col-sm-6 col-md-3"><span class="text-muted fs-7 d-block">' + k[0] + '</span><span class="fs-5 fw-bold font-monospace ' + k[3] + '">' + k[1] + '</span><span class="small text-muted d-block">' + k[2] + '</span></div>'; }).join('');
     $('cost-body').innerHTML = [
-      ['Seed (nursery)', seedCost, 'Purchase average COGS/Seed'],
-      ['Nursery feed' + badge, nFeed, feedSrc('nursery')],
-      ['Grow-out feed' + badge, gFeed, feedSrc('growout')],
-      ['Other direct cost', other, 'Closed-out average IDR/kg'],
-      ['Break-even per kg', be, 'Projected cost ÷ harvest kg'],
-      ['Suggested price per kg', sug, 'Break-even ÷ (1 − target margin)']
-    ].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="text-end font-monospace text-nowrap">' + idr(r[1]) + '</td><td class="text-muted small">' + r[2] + '</td></tr>'; }).join('');
-    $('price-body').innerHTML = R.rows.map(function (r, i) {
-      var c = S.classes[i], m = r.localP - be, st = r.localP >= sug ? ['success', 'Profit'] : (r.localP >= be ? ['warning', 'Below target'] : ['danger', 'Loss']);
-      return '<tr><td>' + c.min + '-' + c.max + ' g</td><td class="text-end font-monospace">' + idr(r.localP) + '</td><td class="text-end font-monospace">' + idr(be) + '</td><td class="text-end font-monospace">' + idr(sug) + '</td><td class="text-end font-monospace">' + idr(m) + '</td><td><span class="badge bg-label-' + st[0] + '">' + st[1] + '</span></td></tr>';
+      ['Juveniles (' + int(r.order) + ' heads)', e.seed, 'Purchase average COGS/Seed'],
+      ['Nursery feed', e.nFeed, feed.code + ' · ' + num(feed.nurseryKg) + ' kg × price per feed size'],
+      ['Grow-out feed', e.gFeed, feed.code + ' · ' + num(feed.growKg) + ' kg × price per feed size'],
+      ['Other direct cost', e.other, num(r.harvKg) + ' kg harvested × ' + idr(S.c.other)],
+      ['Logistics to buyer', e.logi, 'Kg shipped × ' + idr(S.c.logi)],
+      ['Break-even per kg sold', e.be, 'Total cost ÷ kg sold'],
+      ['Suggested price per kg sold', e.sug, 'Break-even ÷ (1 − target margin)']
+    ].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="text-end font-monospace text-nowrap">' + idr(x[1]) + '</td><td class="text-muted small">' + x[2] + '</td></tr>'; }).join('');
+    $('price-body').innerHTML = r.rows.map(function (x, i) {
+      var sf = feed.byClass && feed.byClass[i] ? feed.byClass[i].fcr : null, st = x.price >= e.sug ? ['success', 'Profit'] : (x.price >= e.be ? ['warning', 'Below target'] : ['danger', 'Loss']);
+      return '<tr><td>' + x.c.min + '-' + x.c.max + ' g</td><td class="text-end">' + num(x.paid) + '</td><td class="text-end">' + num(x.c.fcr) + ' / ' + (sf ? '<span class="' + (sf > x.c.fcr * 1.1 ? 'text-warning fw-semibold' : '') + '">' + num(sf) + '</span>' : '-') + '</td><td class="text-end font-monospace">' + idr(x.price) + '</td><td class="text-end font-monospace">' + idr(e.be) + '</td><td class="text-end font-monospace">' + idr(e.sug) + '</td><td><span class="badge bg-label-' + st[0] + '">' + st[1] + '</span></td></tr>';
     }).join('');
-    $('tech-kpis').innerHTML = [
-      ['Seed', int(nSeed) + ' heads'], ['Grow-out density', num(gDens, 1) + ' heads/' + U],
-      ['DOC', nDoc + ' + ' + S.classes.map(function (c) { return c.doc; }).join(' / ') + ' days'], ['Harvest', num(harvestKg) + ' kg']
-    ].map(function (k) { return '<div class="col-sm-6 col-md-3"><span class="text-muted fs-7 d-block">' + k[0] + '</span><span class="fs-5 fw-bold">' + k[1] + '</span></div>'; }).join('');
+    $('tech-kpis').innerHTML = [['Juveniles', int(r.order) + ' heads'], ['Grow-out stocking', int(r.G) + ' heads'], ['Harvest', num(r.harvKg) + ' kg'], ['Feed', num(feed.nurseryKg + feed.growKg, 0) + ' kg']]
+      .map(function (k) { return '<div class="col-sm-6 col-md-3"><span class="text-muted fs-7 d-block">' + k[0] + '</span><span class="fs-5 fw-bold">' + k[1] + '</span></div>'; }).join('');
+    return fs;
+  }
 
-    var valid = ok && !warns.length;
-    $('btn-save').classList.toggle('disabled', !(valid && feedState === 'current'));
-    $('btn-generate').disabled = !valid;
-    $('save-hint').innerHTML = !valid ? 'Fix the size classes first.' : feedState === 'current' ? '' : '<i class="bx bx-info-circle"></i> Save as baseline needs a current Feed Simulation.';
+  function validate(r) {
+    var w = [];
+    if (Math.abs(r.mixTot - 100) > 0.001) w.push('Share of kg sold must total 100%.');
+    S.classes.forEach(function (c, i) { if (c.mbw < c.min || c.mbw > c.max) w.push('Size class ' + (i + 1) + ': target MBW ' + c.mbw + ' g is outside ' + c.min + '-' + c.max + ' g.'); });
+    S.classes.forEach(function (c, i) { S.classes.forEach(function (d2, j) { if (j > i && c.min < d2.max && d2.min < c.max) w.push('Size classes ' + (i + 1) + ' and ' + (j + 1) + ' overlap.'); }); });
+    if (!S.t.ws || !S.t.we || S.t.we < S.t.ws) w.push('Delivery window end must be after its start.');
+    return w;
+  }
 
-    /* payload sent to Feed Simulation */
-    var fields = {}; FIELDS.forEach(function (k) { fields[k] = $(k).value; });
-    R.payload = {
-      plan: { fields: fields, sandbox: SANDBOX, match: match, preset: S.preset, nCages: S.nCages.slice(), gCages: S.gCages.slice(), classes: S.classes, code: S.code || 'PLAN-202611-0007' },
-      feed: S.feed, sig: sig, name: $('p-name').value, species: $('p-species').options[$('p-species').selectedIndex].text, start: start, unit: U,
-      cohorts: [{ key: 'nursery', name: 'Nursery · ' + (SANDBOX ? nC.count + ' sandbox cage(s)' : S.nCages.map(function (id) { return cageById(id).name; }).join(', ')), phase: 'Nursery', stocking: nSeed, area: Math.round(nVol * 100) / 100, w0: v('n-size'), w1: v('n-tsize'), days: nDoc, srEnd: v('n-sr'), offset: 0 }]
-        .concat(S.classes.map(function (c, i) {
-          return { key: 'c' + i, name: 'Grow-out · ' + c.min + '-' + c.max + ' g', phase: 'Grow-out', stocking: Math.round(R.rows[i].alloc), area: Math.round(gVol * c.pct) / 100, w0: v('n-tsize'), w1: c.mbw, days: c.doc, srEnd: R.rows[i].sr, offset: nDoc };
-        }))
-    };
+  function render() {
+    var r = compute(S), s = step(), warns = validate(r);
+    document.querySelectorAll('.u-cap').forEach(function (e) { e.textContent = r.U; });
+    document.querySelectorAll('[data-step]').forEach(function (el) { el.classList.toggle('step-off', +el.dataset.step !== s); });
+    document.querySelectorAll('[data-step-link]').forEach(function (a) { a.classList.toggle('active', +a.dataset.stepLink === s); });
+    $('step-kicker').textContent = STEP_TEXT[s];
+    $('draft-badge').textContent = S.code ? S.code + ' · Draft' : 'Unsaved';
+    $('req-strip').classList.toggle('d-none', s === 1);
+    $('req-strip').innerHTML = '<div class="row g-3 small">' + [
+      ['Target', num(S.t.kg, 0) + ' kg sold'], ['Window', D.fmt(S.t.ws) + ' - ' + D.fmt(S.t.we)], ['Harvest', num(r.harvKg) + ' kg'],
+      ['Juveniles', int(r.order) + ' heads'], ['Feed (est.)', num(r.nFeedEst + r.gFeedEst, 0) + ' kg'], ['Grow-out', num(r.gReq, 1) + ' ' + r.U + ' needed']
+    ].map(function (k) { return '<div class="col-6 col-md-2"><span class="text-muted d-block">' + k[0] + '</span><span class="fw-bold">' + k[1] + '</span></div>'; }).join('') + '</div>';
+    renderStep1(r); renderStep2(r); renderStep3(r); renderStep4(r);
+    var fs = renderStep5(r);
+    $('cls1-warn').innerHTML = warns.length ? '<div class="alert alert-danger small py-2 mb-0 mt-2">' + warns.join('<br>') + '</div>' : '';
+
+    /* footer buttons per step */
+    var capOk = r.nSel + 0.0001 >= r.nReq && r.gSel + 0.0001 >= r.gReq;
+    $('btn-prev').classList.toggle('d-none', s === 1); $('btn-prev').href = '#step-' + (s - 1);
+    var next = $('btn-next'); next.classList.remove('disabled'); next.onclick = null;
+    var hint = '';
+    if (s === 1) { next.href = '#step-2'; next.innerHTML = 'Next: Assumptions <i class="bx bx-chevron-right ms-1"></i>'; if (warns.length) { next.classList.add('disabled'); hint = 'Fix the size classes first.'; } }
+    if (s === 2) { next.href = '#step-3'; next.innerHTML = 'Next: Cage Allocation <i class="bx bx-chevron-right ms-1"></i>'; if (warns.length) { next.classList.add('disabled'); hint = 'Fix Step 1 first.'; } }
+    if (s === 3) {
+      next.href = '#'; next.innerHTML = '<i class="bx bx-right-arrow-circle me-1"></i> Save Draft and Generate Feed Simulation';
+      if (warns.length || !capOk) { next.classList.add('disabled'); hint = warns.length ? 'Fix Step 1 first.' : 'Selected cages are smaller than the required volume.'; }
+      next.onclick = function (e) { e.preventDefault(); goFeed(r); };
+    }
+    if (s === 4) {
+      next.href = '#'; next.innerHTML = '<i class="bx bx-right-arrow-circle me-1"></i> Open Feed Simulation';
+      next.onclick = function (e) { e.preventDefault(); goFeed(r); };
+      if (feedState(r) === 'current') { next.href = '#step-5'; next.onclick = null; next.innerHTML = 'Next: Profit &amp; Baseline <i class="bx bx-chevron-right ms-1"></i>'; }
+    }
+    if (s === 5) {
+      next.href = '#baseline'; next.innerHTML = '<i class="bx bx-lock-alt me-1"></i> Save as baseline';
+      if (fs !== 'current' || warns.length) { next.classList.add('disabled'); hint = 'Save as baseline needs a complete Feed Simulation (Step 4).'; }
+    }
+    $('save-hint').innerHTML = hint ? '<i class="bx bx-info-circle"></i> ' + hint : '';
+    bindTables();
     AqMock.applyRole();
-    applyStep(step);
+  }
+  function goFeed(r) {
+    S.code = S.code || 'PLAN-202612-0002';
+    var plan = JSON.parse(JSON.stringify(S)); delete plan.feed;
+    var payload = { plan: plan, feed: S.feed, sig: r.sig, name: S.t.name, species: document.querySelector('#t-species option[value="' + S.t.species + '"]').textContent, start: r.nStart, unit: r.U, cohorts: cohorts(S, r) };
+    location.href = 'feed-simulation.html?d=' + P.encode(payload) + '#plan';
+  }
+  function bindTables() {
+    document.querySelectorAll('#cls1-body [data-f], #cls2-body [data-f]').forEach(function (el) {
+      el.onchange = function () {
+        var c = S.classes[+el.dataset.c], f = el.dataset.f; c[f] = parseFloat(el.value) || 0;
+        if (f === 'sr') { S.preset = 'custom'; c.sr0 = c.sr; }
+        if ((f === 'min' || f === 'max') && (c.mbw < c.min || c.mbw > c.max)) c.mbw = Math.round((c.min + c.max) / 2);
+        render();
+      };
+    });
+    document.querySelectorAll('#cls1-body [data-del]').forEach(function (b) { b.onclick = function () { S.classes.splice(+b.dataset.del, 1); render(); }; });
   }
 
   $('btn-add-class').addEventListener('click', function () {
-    var l = S.classes[S.classes.length - 1] || { max: 400, doc: 120, sr0: 88, fcr: 1.7, local: 60000, expPrice: 95000 };
-    S.classes.push({ min: l.max, max: l.max + 50, mbw: l.max + 25, pct: 0, doc: l.doc + 15, sr0: l.sr0 - 2, sr: l.sr0 - 2, fcr: Math.round((l.fcr + 0.05) * 100) / 100, local: l.local + 10000, exp: 0, expPrice: l.expPrice + 10000 });
-    calc();
+    var l = S.classes[S.classes.length - 1] || { max: 400, doc: 120, sr0: 88, fcr: 1.7, price: 60000 };
+    S.classes.push({ min: l.max, max: l.max + 50, mix: 0, price: l.price + 10000, mbw: l.max + 25, doc: l.doc + 15, sr0: l.sr0 - 2, sr: l.sr0 - 2, fcr: Math.round((l.fcr + 0.05) * 100) / 100 });
+    render();
   });
   $('btn-balance').addEventListener('click', function () {
-    var tot = S.classes.reduce(function (s, c) { return s + c.pct; }, 0);
-    if (!tot) { S.classes.forEach(function (c) { c.pct = 1; }); tot = S.classes.length; }
-    S.classes.forEach(function (c) { c.pct = Math.round(c.pct / tot * 10000) / 100; });
-    var diff = Math.round((100 - S.classes.reduce(function (s, c) { return s + c.pct; }, 0)) * 100) / 100;
-    var big = S.classes.reduce(function (a, c) { return c.pct > a.pct ? c : a; }, S.classes[0]);
-    big.pct = Math.round((big.pct + diff) * 100) / 100;
-    calc();
+    var tot = S.classes.reduce(function (s, c) { return s + c.mix; }, 0);
+    if (!tot) { S.classes.forEach(function (c) { c.mix = 1; }); tot = S.classes.length; }
+    S.classes.forEach(function (c) { c.mix = Math.round(c.mix / tot * 10000) / 100; });
+    var diff = Math.round((100 - S.classes.reduce(function (s, c) { return s + c.mix; }, 0)) * 100) / 100;
+    var big = S.classes.reduce(function (a, c) { return c.mix > a.mix ? c : a; }, S.classes[0]); big.mix = Math.round((big.mix + diff) * 100) / 100;
+    render();
   });
   document.querySelectorAll('[data-preset]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      S.preset = b.dataset.preset;
-      S.classes.forEach(function (c) { c.sr = Math.max(0, Math.min(100, c.sr0 + PRESETS[S.preset].sr)); });
-      calc();
-    });
+    b.addEventListener('click', function () { S.preset = b.dataset.preset; S.classes.forEach(function (c) { c.sr = Math.max(0, Math.min(100, c.sr0 + PRESETS[S.preset].sr)); }); render(); });
   });
-  FIELDS.filter(function (id) { return id !== 'g-dens'; }).concat(['mode-infra', 'mode-sandbox']).forEach(function (id) { $(id).addEventListener('change', calc); if ($(id).type !== 'date') $(id).addEventListener('input', calc); });
-  $('g-dens').addEventListener('input', function () { $('g-match').checked = false; calc(); });
-  $('g-dens-range').addEventListener('input', function () { $('g-match').checked = false; $('g-dens').value = this.value; calc(); });
-  $('g-match').addEventListener('change', calc);
-  $('btn-draft').addEventListener('click', function () { S.code = S.code || 'PLAN-202611-0007'; calc(); $('save-hint').innerHTML = '<span class="text-success"><i class="bx bx-check-circle"></i> Draft ' + S.code + ' saved.</span>'; });
-  $('btn-generate').addEventListener('click', function () {
-    S.code = S.code || 'PLAN-202611-0007'; calc();
-    location.href = 'feed-simulation.html?d=' + P.encode(R.payload) + '#plan';
+  $('btn-auto').addEventListener('click', function () {
+    var r = compute(S);
+    var pick = function (req, other, win, desc) {
+      var free = P.CAGES.filter(function (c) { return other.indexOf(c.id) === -1 && cageStatus(c, win[0], win[1])[0] !== 'danger'; })
+        .sort(function (a, b) { return desc ? b.m3 - a.m3 || a.id - b.id : a.m3 - b.m3 || a.id - b.id; });
+      var out = [], tot = 0;
+      free.forEach(function (c) { if (tot + 0.0001 < req) { out.push(c.id); tot += r.M2 ? c.m2 : c.m3; } });
+      return out.sort(function (a, b) { return a - b; });
+    };
+    S.nCages = pick(r.nReq, [], [r.nStart, r.transfer], false);
+    S.gCages = pick(r.gReq, S.nCages, [r.transfer, r.lastHarvest], true);
+    render();
   });
-  window.addEventListener('hashchange', function () { calc(); });
-  calc();
+  $('btn-draft').addEventListener('click', function () { S.code = S.code || 'PLAN-202612-0002'; render(); $('save-hint').innerHTML = '<span class="text-success"><i class="bx bx-check-circle"></i> Draft ' + S.code + ' saved at step ' + step() + '.</span>'; });
+  window.addEventListener('hashchange', render);
+  fillInputs();
+  render();
 
-  /* baseline show */
+  /* ---------- baseline show: the default plan with its simulated feed ---------- */
+  var B0 = defaults(), rb = compute(B0), fb = demoFeed(B0, rb), eb = economics(B0, rb, fb);
+  $('bl-list-juv').textContent = int(rb.order); $('bl-list-margin').textContent = num(eb.m * 100) + '%';
+  $('bl-list-margin').classList.toggle('text-danger', eb.m < 0);
+  var kp = function (list) { return list.map(function (k) { return '<div class="col-sm-6 col-md-3"' + (k[3] ? ' data-hide-roles="field_team"' : '') + '><span class="text-muted fs-7 d-block">' + k[0] + '</span><span class="fs-5 fw-bold' + (k[3] ? ' font-monospace' : '') + '">' + k[1] + '</span><span class="small text-muted d-block">' + k[2] + '</span></div>'; }).join(''); };
+  $('bl-target').innerHTML = kp([
+    ['Sold to buyer', num(B0.t.kg, 0) + ' kg', B0.t.buyer], ['Delivery window', D.fmt(B0.t.ws) + ' - ' + D.fmt(B0.t.we), B0.t.transit + ' day transit'],
+    ['Post-harvest losses', B0.t.cull + '% / ' + B0.t.shrink + '% / ' + B0.t.qc + '%', 'Cull / transport / buyer QC'], ['Revenue', idr(rb.revenue), 'Target margin ' + B0.t.margin + '%', true]
+  ]);
+  $('bl-req').innerHTML = kp([
+    ['Juveniles to procure', int(rb.order) + ' heads', 'Nursery start ' + D.fmt(rb.nStart)], ['Grow-out stocking', int(rb.G) + ' heads', 'Transfer ' + D.fmt(rb.transfer) + ' · Cage 4, Cage 5'],
+    ['Feed (FS-202611-0002)', num(fb.nurseryKg + fb.growKg, 0) + ' kg', 'Estimate by FCR target ' + num(rb.nFeedEst + rb.gFeedEst, 0) + ' kg'], ['Gross profit', idr(eb.gp), num(eb.m * 100) + '% margin', true]
+  ]);
+  $('bl-cls').innerHTML = rb.rows.map(function (x, i) { return '<tr><td>' + x.c.min + '-' + x.c.max + ' g</td><td class="text-end">' + num(x.paid) + '</td><td class="text-end">' + x.c.mbw + ' g</td><td class="text-end">' + x.c.doc + '</td><td class="text-end">' + x.c.sr + '%</td><td class="text-end">' + int(x.sh) + '</td><td class="text-end">' + num(x.c.fcr) + ' / <span class="text-warning fw-semibold">' + num(fb.byClass[i].fcr) + '</span></td><td>' + D.fmt(x.arrival) + '</td></tr>'; }).join('');
   $('bl-res').innerHTML = P.BASELINE.reservations.map(function (r) {
-    var st = r.conflict
-      ? '<span class="badge bg-label-danger"><i class="bx bx-error"></i> Conflict</span> <span class="small">' + r.conflict.ref + ' until ' + D.fmt(r.conflict.until) + ' · alert sent 26 Nov 2026</span>'
-      : '<span class="badge bg-label-success">Free</span>';
+    var st = r.conflict ? '<span class="badge bg-label-danger"><i class="bx bx-error"></i> Conflict</span> <span class="small">' + r.conflict.ref + ' until ' + D.fmt(r.conflict.until) + ' · alert sent 02 Dec 2026</span>' : '<span class="badge bg-label-success">Free</span>';
     return '<tr><td>' + r.cage + '</td><td>' + r.phase + '</td><td>' + D.fmt(r.from) + ' - ' + D.fmt(r.until) + '</td><td>' + st + '</td></tr>';
   }).join('');
   $('bl-history').innerHTML = [
-    ['Cage conflict on Cage 2 (LOB-04), alert sent to Alert Center', 'System', '26 Nov 2026, 06:00'],
-    ['Linked to Batch 2 (Pompano), status Active, locked', 'Ops Manager', '18 Nov 2026, 09:12'],
-    ['FS-202611-0002 applied, saved as baseline', 'Ops Manager', '18 Nov 2026, 09:05'],
-    ['Saved as draft', 'Management', '15 Nov 2026, 16:40']
-  ].map(function (h) {
-    return '<div class="border-start border-2 border-primary-subtle ps-3 pb-3 position-relative"><span class="position-absolute top-0 start-0 translate-middle bg-primary rounded-circle" style="width:10px;height:10px;margin-left:-1px"></span><div class="fw-bold text-dark">' + h[0] + '</div><div class="text-muted small"><i class="bx bx-user me-1"></i>' + h[1] + '</div><div class="text-muted small mt-1"><i class="bx bx-time me-1"></i>' + h[2] + '</div></div>';
-  }).join('');
+    ['Cage conflict on Cage 1 (LOB-04), alert sent to Alert Center', 'System', '02 Dec 2026, 06:00'],
+    ['Linked to Batch 2 (Pompano), status Active, locked', 'Ops Manager', '26 Nov 2026, 09:12'],
+    ['FS-202611-0002 complete, saved as baseline', 'Ops Manager', '26 Nov 2026, 09:05'],
+    ['Commercial target set: 1,000 kg for Bali aggregators', 'Management', '25 Nov 2026, 16:40']
+  ].map(function (h) { return '<div class="border-start border-2 border-primary-subtle ps-3 pb-3 position-relative"><span class="position-absolute top-0 start-0 translate-middle bg-primary rounded-circle" style="width:10px;height:10px;margin-left:-1px"></span><div class="fw-bold text-dark">' + h[0] + '</div><div class="text-muted small"><i class="bx bx-user me-1"></i>' + h[1] + '</div><div class="text-muted small mt-1"><i class="bx bx-time me-1"></i>' + h[2] + '</div></div>'; }).join('');
+  AqMock.applyRole();
 })();
 </script>
 </body>
