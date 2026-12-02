@@ -278,7 +278,7 @@
     <div id="profit-warn"></div>
     <div class="row g-3 mb-3">
       <div class="col-md-3"><label class="form-label fw-semibold" for="c-seedp">Seed price (IDR/head)</label><input id="c-seedp" type="number" class="form-control" data-k="c.seedp" data-num><div class="form-text">Purchase average COGS/Seed</div></div>
-      <div class="col-md-3"><label class="form-label fw-semibold" for="c-other">Other direct cost (IDR/kg harvested)</label><input id="c-other" type="number" class="form-control" data-k="c.other" data-num><div class="form-text">Closed-out average</div></div>
+      <div class="col-md-3"><label class="form-label fw-semibold" for="c-other">Other direct cost (IDR/kg harvested)</label><input id="c-other" type="number" class="form-control" data-k="c.other" data-num><div class="form-text">Default 0; enter if known</div></div>
       <div class="col-md-3"><label class="form-label fw-semibold" for="c-logi">Logistics to buyer (IDR/kg shipped)</label><input id="c-logi" type="number" class="form-control" data-k="c.logi" data-num><div class="form-text">Ice, packing, freight</div></div>
     </div>
     <div class="row g-3 mb-3" id="kpis"></div>
@@ -402,7 +402,7 @@ AqMock.screens(['baselines', 'calculator', 'baseline'], 'calculator');
       ],
       n: { size: 5, tsize: 80, doc: 60, sr: 90, fcr: 1.2, doa: 5, dens: 180 },
       g: { dens: 45, maxbio: 20 },
-      c: { seedp: 1500, other: 1500, logi: 0 },
+      c: { seedp: 1500, other: 0, logi: 0 },
       sb: { n: { l: 3, w: 3, d: 3, q: 1 }, g: { l: 4, w: 4, d: 3, q: 2 } },
       mode: 'infra', nCages: [1], gCages: [4, 5], preset: 'normal', code: null, feed: null
     };
